@@ -1,66 +1,66 @@
 # Factoria Discord bridge
 
-Bot de Discord que habla con el **servicio local de OpenCode**
-(`http://127.0.0.1:<puerto>`) y mantiene **una sesión por canal**. Cada canal de
-la categoría **Projects** es un workspace de factoria:
+Discord bot that talks to the **local OpenCode service**
+(`http://127.0.0.1:<port>`) and keeps **one session per channel**. Every channel
+in the **Projects** category is a factoria workspace:
 
-- Cualquier canal de **Projects** sin carpeta se inicializa como workspace
-  (`factory/apps.json`, `board.json`, `backlog.md`, dashboard) y se mapea a
-  `<projectsRoot>/<canal>`. El script manual es
+- Any **Projects** channel without a folder is initialized as a workspace
+  (`factory/apps.json`, `board.json`, `backlog.md`, dashboard) and mapped to
+  `<projectsRoot>/<channel>`. The manual script is
   `..\scripts\init-workspace.ps1`.
-- `#factoria` → este root (Clara).
+- `#factoria` → this root (Clara).
 - `#general` → Dan; `#aws` → Rengoku; `#namecheap` → Namecheap.
 
-El modelo corre en la nube (OpenCode Go), pero **el runtime y las herramientas son
-locales**: la PC tiene que estar prendida con el servicio de OpenCode y este bot
-corriendo.
+The model runs in the cloud (OpenCode Go), but **the runtime and tools are
+local**: the PC must be on with the OpenCode service and this bot running.
 
-## Requisitos
+## Requirements
 
-- Node 26 (el del host).
-- OpenCode service activo: `opencode service status`.
-- La app de Discord con **Message Content Intent** y permiso para crear canales.
+- Node 26 (host version).
+- OpenCode service active: `opencode service status`.
+- Discord app with **Message Content Intent** and permission to create channels.
 
-## 1. Crear la app de Discord
+## 1. Create the Discord app
 
 1. https://discord.com/developers/applications → **New Application**.
-2. **Bot** → **Reset Token** → copiá el token.
-3. En **Bot → Privileged Gateway Intents**, activá **Message Content Intent**.
+2. **Bot** → **Reset Token** → copy the token.
+3. In **Bot → Privileged Gateway Intents**, enable **Message Content Intent**.
 4. **OAuth2 → URL Generator**:
    - Scopes: `bot`, `applications.commands`.
    - Permissions: View Channels, Send Messages, Read Message History, Attach
      Files, Manage Channels, Manage Webhooks, Use Application Commands.
-   - Invitá el bot al server.
+   - Invite the bot to the server.
 
-## 2. Configurar
+## 2. Configure
 
-Token en el archivo central de credenciales:
+Token in the central credentials file:
 
 ```text
 C:\Users\Basilio\projects\factoria\credentials.env
 DISCORD_BOT_TOKEN=...
 ```
 
-Config del bot:
+Bot config:
 
 ```powershell
 cd C:\Users\Basilio\projects\factoria\discord-bot
 Copy-Item config.example.json config.json
 ```
 
-Editá `config.json`:
+Edit `config.json`:
 
-- `guildId`: opcional si el bot está en un solo server.
-- `ownerIds`: opcional; si está vacío usa el dueño del server.
-- `projects[].channel` / `directory`: un canal por proyecto.
-- `general[]`: canales generales y el agente que los atiende.
-- `autoCreate`: crea categorías/canales si faltan.
-- `registerSlashCommands`: registra `/oc` y `/factory`.
-- `mentionReplies`: menciona al owner en cada respuesta.
-- `projectsRoot`: carpeta donde viven los proyectos.
-- `autoInitProjects`: inicializa workspaces nuevos automáticamente.
+- `guildId`: optional if the bot is in a single server.
+- `ownerIds`: optional; if empty it uses the server owner.
+- `projects[].channel` / `directory`: one channel per project.
+- `jobs[]`: job-search channels and the agent that handles them.
+- `general[]`: general channels and the agent that handles them.
+- `autoCreate`: creates categories/channels if missing.
+- `registerSlashCommands`: registers `/oc` and `/factory`.
+- `mentionReplies`: mentions the owner in every reply.
+- `projectsRoot`: folder where projects live.
+- `autoInitProjects`: initializes new workspaces automatically.
 
-## 3. Correr
+## 3. Run
 
 ```powershell
 cd C:\Users\Basilio\projects\factoria\discord-bot
@@ -68,32 +68,33 @@ npm install
 node bot.mjs
 ```
 
-O doble clic en `start-bot.bat`. Dejalo corriendo mientras usás Discord.
+Or double-click `start-bot.bat`. Keep it running while you use Discord.
 
-## Uso
+## Usage
 
-En un canal de proyecto:
+In a project channel:
 
 ```text
 /factory apps
 /factory next --app <app-id>
-Necesito que revises el estado del job 007
+Please review job 007 status
 ```
 
-Mensajes sin barra también van al agente del canal. Comandos del bot:
+Messages without a slash also go to the channel agent. Bot commands:
 
-- `!new` — nueva sesión para ese canal.
-- `!stop` — interrumpe el turno.
-- `!status` — sesión actual.
-- `!debug [N]` — últimas N líneas (thinking, tools, subagentes).
-- `!id` — guild/canal/usuario (para configurar).
-- `!help` — ayuda.
+- `!new` — new session for that channel.
+- `!stop` — interrupt the current turn.
+- `!status` — current session.
+- `!debug [N]` — last N lines (thinking, tools, subagents).
+- `!id` — guild/channel/user (for configuration).
+- `!help` — help.
 
-## Seguridad y límites
+## Security and limits
 
-- El bot es **owner-only**: solo los IDs configurados pueden usarlo.
-- Tiene los mismos permisos que un agente local (archivos, shell, git, MCP,
-  Playwright). El token de Discord es una credencial: no lo commitees.
-- Adjuntos de Discord todavía no se suben a OpenCode (v1). Pegá el path.
-- Preguntas/permisos interactivos se traducen a mensajes con opciones numeradas.
-- Si la PC se apaga o se suspende, el bot deja de responder.
+- The bot is **owner-only**: only configured IDs can use it.
+- It has the same permissions as a local agent (files, shell, git, MCP,
+  Playwright). The Discord token is a credential: do not commit it.
+- Discord attachments are not uploaded to OpenCode yet (v1). Paste the path.
+- Interactive questions/permissions are translated into numbered-option
+  messages.
+- If the PC shuts down or sleeps, the bot stops responding.

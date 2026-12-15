@@ -1,4 +1,4 @@
-// Factoría Discord bridge — talks to the local OpenCode service.
+// Factoria Discord bridge — talks to the local OpenCode service.
 // One session per Discord channel; plain messages become prompts, `/command`
 // (or !command) messages run OpenCode commands in that channel's project.
 import {
@@ -50,7 +50,7 @@ if (!existsSync(configPath)) {
 const config = JSON.parse(readFileSync(configPath, "utf8"));
 
 const DEFAULT_PROJECT_HINT =
-  "Proyecto de factoria. Para trabajo multi-paso usá /factory; podés spawnear los agentes de factoria.";
+  "Factoria project. For multi-step work use /factory; you can spawn the factoria agents.";
 
 const servicePath = join(homedir(), ".local", "state", "opencode", "service.json");
 if (!existsSync(servicePath)) {
@@ -313,7 +313,7 @@ async function setupLayout() {
 
   // General-purpose channels handled by Dan (e.g. #general).
   if (config.general?.length) {
-    const generalCategory = await ensureCategory(config.generalCategory ?? "Canales de texto");
+    const generalCategory = await ensureCategory(config.generalCategory ?? "Text Channels");
     for (const entry of config.general) {
       await mapEntry(entry, generalCategory, "general");
     }
@@ -473,8 +473,8 @@ function extractReply(messages, since) {
   return { text, idle, pick };
 }
 
-// Identidades visibles por agente: el bot escucha como Factoria, pero responde
-// por un webhook del canal con el nombre y avatar del agente.
+// Visible identities per agent: the bot listens as Factoria, but replies
+// through a channel webhook with the agent's name and avatar.
 const agentIdentities = {
   dan: { name: "Dan", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Dan&size=128" },
   clara: { name: "Clara", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Clara&size=128" },
@@ -499,11 +499,11 @@ async function webhookFor(channel) {
     try {
       hook = await channel.createWebhook({
         name: WEBHOOK_NAME,
-        reason: "Identidades de agentes (Dan/Clara/Rengoku)",
+        reason: "Agent identities (Dan/Clara/Rengoku)",
       });
     } catch (error) {
       console.error(
-        `webhook create #${channel.name} (falta Manage Webhooks?):`,
+        `webhook create #${channel.name} (missing Manage Webhooks?):`,
         error?.message ?? error,
       );
       return null;
@@ -539,7 +539,7 @@ async function sendChunk(channel, content, { mention = false } = {}) {
     } catch (error) {
       lastError = error;
       console.error(`send attempt ${attempt} failed:`, error?.message ?? error);
-      if (hook) hook = null; // si el webhook falló, caemos a channel.send
+      if (hook) hook = null; // if the webhook failed, fall back to channel.send
       await sleep(1200 * attempt);
     }
   }
@@ -560,9 +560,9 @@ function replyOptions() {
   return config.mentionReplies === false ? {} : { mention: true };
 }
 
-// El "escribiendo…" lo muestra siempre la cuenta del bot (Factoria): los
-// webhooks no pueden emitir typing. Por defecto se desactiva para no romper la
-// ilusión; se puede reactivar con config.typingIndicator = true.
+// The "typing…" indicator is always shown by the bot account (Factoria):
+// webhooks cannot emit typing. It is disabled by default to keep the
+// illusion; enable it with config.typingIndicator = true.
 function startTyping(channel) {
   if (config.typingIndicator !== true) return { stop() {} };
   channel.sendTyping().catch(() => {});
@@ -607,7 +607,7 @@ function toolInputSummary(part) {
     input.agent ??
     "";
   const extra = input.description ? ` — ${input.description}` : "";
-  return redact(`${value}${extra}`).slice(0, 300) || "(sin input)";
+  return redact(`${value}${extra}`).slice(0, 300) || "(no input)";
 }
 
 async function collectChildSessions(parentId) {
@@ -706,12 +706,12 @@ async function debugText(sessionId, lines, includeChildren) {
 async function debugChannel(channel, profile, lines) {
   const record = state[channel.id];
   if (!record) {
-    await channel.send("Sin sesión todavía para este canal.");
+    await channel.send("No session yet for this channel.");
     return;
   }
   const body = await debugText(record.sessionId, lines, true);
-  const header = `🔍 Debug \`${record.sessionId}\` — últimas ${lines} líneas + subagentes`;
-  for (const chunk of splitMessage(`${header}\n${body || "(sin líneas)"}`)) {
+  const header = `🔍 Debug \`${record.sessionId}\` — last ${lines} lines + subagents`;
+  for (const chunk of splitMessage(`${header}\n${body || "(no lines)"}`)) {
     await channel.send({ content: chunk, allowedMentions: { parse: [] } });
   }
 }
@@ -779,7 +779,7 @@ function visibleFields(form) {
 }
 
 function formPrompt(form, field, index, total) {
-  const lines = [`❓ **${form.title ?? "Pregunta"}**${total > 1 ? ` (campo ${index + 1}/${total})` : ""}`];
+  const lines = [`❓ **${form.title ?? "Question"}**${total > 1 ? ` (field ${index + 1}/${total})` : ""}`];
   if (field.title) lines.push(`**${field.title}**`);
   if (field.description) lines.push(field.description);
   const options = field.options ?? [];
@@ -789,18 +789,18 @@ function formPrompt(form, field, index, total) {
       lines.push(`${i + 1}. ${option.label}${description}`);
     });
     if (field.type === "multiselect") {
-      lines.push("Elegí uno o varios números, separados por coma.");
+      lines.push("Choose one or more numbers, separated by commas.");
     } else if (field.custom) {
-      lines.push("Respondé con el número o escribí tu respuesta.");
+      lines.push("Reply with the number or type your answer.");
     } else {
-      lines.push(`Respondé con el número (1-${options.length}).`);
+      lines.push(`Reply with the number (1-${options.length}).`);
     }
   } else if (field.type === "boolean") {
-    lines.push("Respondé sí o no.");
+    lines.push("Reply yes or no.");
   } else if (field.type === "number" || field.type === "integer") {
-    lines.push("Respondé con un número.");
+    lines.push("Reply with a number.");
   } else {
-    lines.push("Respondé con el texto.");
+    lines.push("Reply with the text.");
   }
   return lines.join("\n");
 }
@@ -809,16 +809,16 @@ function parseFieldAnswer(field, text) {
   const raw = text.trim();
   if (!raw) {
     if (field.required === false) return { value: field.type === "multiselect" ? [] : "" };
-    return { error: "La respuesta no puede estar vacía." };
+    return { error: "The answer cannot be empty." };
   }
   if (field.type === "boolean") {
-    if (/^(s[ií]|yes|true|1)$/i.test(raw)) return { value: true };
+    if (/^(yes|true|1)$/i.test(raw)) return { value: true };
     if (/^(no|false|0)$/i.test(raw)) return { value: false };
-    return { error: "Respondé sí o no." };
+    return { error: "Reply yes or no." };
   }
   if (field.type === "number" || field.type === "integer") {
     const value = Number(raw);
-    if (!Number.isFinite(value)) return { error: "Respondé con un número." };
+    if (!Number.isFinite(value)) return { error: "Reply with a number." };
     return { value: field.type === "integer" ? Math.trunc(value) : value };
   }
   const options = field.options ?? [];
@@ -841,15 +841,15 @@ function parseFieldAnswer(field, text) {
       const value = matchOption(part);
       if (value !== undefined) values.push(value);
       else if (field.custom) values.push(part);
-      else return { error: `Opción inválida: ${part}` };
+      else return { error: `Invalid option: ${part}` };
     }
-    if (!values.length) return { error: "Elegí al menos una opción." };
+    if (!values.length) return { error: "Choose at least one option." };
     return { value: values };
   }
   if (options.length) {
     const value = matchOption(raw);
     if (value !== undefined) return { value };
-    if (!field.custom) return { error: `Opción inválida. Elegí 1-${options.length}.` };
+    if (!field.custom) return { error: `Invalid option. Choose 1-${options.length}.` };
   }
   return { value: raw };
 }
@@ -913,9 +913,9 @@ async function cancelPendingForm(record, reason) {
   return true;
 }
 
-// Sigue una sesión después de que el turno quedó idle, para captar el resultado
-// de subagentes en background. Si el padre quedó idle con un
-// <background-result> sin responder, lo empuja una sola vez a continuar.
+// Follows a session after the turn went idle, to capture background subagent
+// results. If the parent went idle with an unanswered <background-result>,
+// it nudges it once to continue.
 const followers = new Set();
 
 async function sessionMessages(sessionId) {
@@ -938,7 +938,7 @@ async function followBackground(channel, record, sessionId, since) {
   try {
     while (Date.now() - started < maxMs) {
       await sleep(5000);
-      if ((record.followEpoch ?? 0) !== epoch) return; // arrancó otro turno
+      if ((record.followEpoch ?? 0) !== epoch) return; // another turn started
       if (record.sessionId !== sessionId) return;
 
       await postCompletedText(channel, record, sessionId, since);
@@ -968,7 +968,7 @@ async function followBackground(channel, record, sessionId, since) {
         await api(`/api/session/${sessionId}/prompt`, {
           method: "POST",
           body: {
-            text: "Resultado de subagente recibido. Continuá con la tarea y respondé el resultado final.",
+            text: "Subagent result received. Continue with the task and reply with the final result.",
           },
         }).catch((error) => console.error("follow nudge failed:", error?.message ?? error));
         lastActivity = Date.now();
@@ -1023,9 +1023,9 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
       });
     } else if (commandName) {
       if (!commandAllowed(profile, commandName)) {
-        const allowed = profile.allowedCommandPrefixes?.join(", ") ?? "todas";
+        const allowed = profile.allowedCommandPrefixes?.join(", ") ?? "all";
         await channel.send(
-          `El comando \`/${commandName}\` no está permitido en este canal. Usá: ${allowed}.`,
+          `The command \`/${commandName}\` is not allowed in this channel. Allowed: ${allowed}.`,
         );
         return;
       }
@@ -1069,8 +1069,8 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
       }
       const health = await inspectTurn(sessionId, since);
       if (health.error) {
-        const detail = health.error.error?.message ?? health.error.error?.type ?? "error del modelo";
-        await notifyOwner(channel, `⚠️ El modelo falló: ${detail}. Reintentá el mensaje.`);
+        const detail = health.error.error?.message ?? health.error.error?.type ?? "model error";
+        await notifyOwner(channel, `⚠️ The model failed: ${detail}. Retry the message.`);
         await api(`/api/session/${sessionId}/interrupt`, { method: "POST" }).catch(() => {});
         return;
       }
@@ -1080,13 +1080,13 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
           warned = true;
           await notifyOwner(
             channel,
-            "⚠️ El modelo todavía no emitió nada. Si sigue así, mandá `!stop` y reintentá.",
+            "⚠️ The model has not emitted anything yet. If this continues, send `!stop` and try again.",
           );
         }
         if (silence > 300000) {
           await notifyOwner(
             channel,
-            "⏱️ 5 minutos sin respuesta del modelo; interrumpo la sesión para liberarla. Reintentá.",
+            "⏱️ 5 minutes without a model response; interrupting the session to release it. Try again.",
           );
           await api(`/api/session/${sessionId}/interrupt`, { method: "POST" }).catch(() => {});
           return;
@@ -1097,7 +1097,7 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
     const waitError = await waitPromise;
     if (waitError) {
       await channel.send(
-        `El turno sigue corriendo o falló el wait: ${waitError.message}. Usá \`!status\` o \`!stop\`.`,
+        `The turn is still running or wait failed: ${waitError.message}. Use \`!status\` or \`!stop\`.`,
       );
       return;
     }
@@ -1121,14 +1121,14 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
     if (postedCount > 0) {
       followBackground(channel, record, sessionId, record.lastPostedAt ?? since).catch(() => {});
       if (Date.now() - turnStarted > 60000) {
-        await notifyOwner(channel, "✅ Turno terminado.").catch(() => {});
+        await notifyOwner(channel, "✅ Turn complete.").catch(() => {});
       }
       return;
     }
-    const outcome = idle?.outcome ?? pick?.finish ?? "sin respuesta";
+    const outcome = idle?.outcome ?? pick?.finish ?? "no response";
     await notifyOwner(
       channel,
-      `El agente terminó sin texto (${outcome}). Revisá la sesión \`${sessionId}\` o usá \`!status\`.`,
+      `The agent finished without text (${outcome}). Check session \`${sessionId}\` or use \`!status\`.`,
     );
   } finally {
     typing.stop();
@@ -1139,69 +1139,69 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
 function helpText(profile) {
   const lines = [
     "**OpenCode bridge**",
-    "Mensaje normal → prompt al agente del canal.",
-    "`/comando args` o `!comando args` → ejecuta un comando de OpenCode.",
-    "`!new` → nueva sesión para este canal.",
-    "`!stop` → interrumpe el turno actual.",
-    "`!status` → sesión actual.",
-    "`!debug [N]` → últimas N líneas (thinking, tools, subagentes).",
-    "`!cancel` → cancela la pregunta pendiente.",
-    "`!notify` → prueba de notificación con mención (para el celular).",
-    "`!id` → IDs de guild/canal/usuario (para configurar).",
+    "Plain message → prompt to the channel agent.",
+    "`/command args` or `!command args` → runs an OpenCode command.",
+    "`!new` → new session for this channel.",
+    "`!stop` → interrupt the current turn.",
+    "`!status` → current session.",
+    "`!debug [N]` → last N lines (thinking, tools, subagents).",
+    "`!cancel` → cancel the pending question.",
+    "`!notify` → mention notification test (for your phone).",
+    "`!id` → guild/channel/user IDs (for configuration).",
   ];
-  lines.push("Comandos de este canal: `/factory apps`, `/factory next`, `/factory <feature>`.");
+  lines.push("Commands for this channel: `/factory apps`, `/factory next`, `/factory <feature>`.");
   return lines.join("\n");
 }
 
 async function handleText(channel, profile, text) {
-  if (text === "!help" || text === "!ayuda") {
+  if (text === "!help") {
     await channel.send(helpText(profile));
     return;
   }
   if (text === "!id") {
     await channel.send(
-      `guild=${channel.guild.id} channel=${channel.id} user=<tu id>`,
+      `guild=${channel.guild.id} channel=${channel.id} user=<your id>`,
     );
     return;
   }
   if (text === "!new") {
     const record = state[channel.id];
-    if (record?.pendingForm) await cancelPendingForm(record, "Sesión reiniciada");
+    if (record?.pendingForm) await cancelPendingForm(record, "Session reset");
     delete state[channel.id];
     saveState();
-    await channel.send("Listo: el próximo mensaje crea una sesión nueva.");
+    await channel.send("Done: the next message creates a new session.");
     return;
   }
   if (text === "!cancel") {
     const record = state[channel.id];
     if (!record?.pendingForm) {
-      await channel.send("No hay pregunta pendiente.");
+      await channel.send("No pending question.");
       return;
     }
-    await cancelPendingForm(record, "Cancelado desde Discord");
-    await channel.send("Pregunta cancelada.");
+    await cancelPendingForm(record, "Cancelled from Discord");
+    await channel.send("Question cancelled.");
     return;
   }
   if (text === "!status") {
     const record = state[channel.id];
     if (!record) {
-      await channel.send("Sin sesión todavía para este canal.");
+      await channel.send("No session yet for this channel.");
       return;
     }
-    await channel.send(`Sesión: \`${record.sessionId}\`\nDirectorio: \`${record.directory}\``);
+    await channel.send(`Session: \`${record.sessionId}\`\nDirectory: \`${record.directory}\``);
     return;
   }
   if (text === "!stop") {
     const record = state[channel.id];
     if (!record) {
-      await channel.send("Sin sesión activa.");
+      await channel.send("No active session.");
       return;
     }
-    if (record.pendingForm) await cancelPendingForm(record, "Interrumpido desde Discord");
+    if (record.pendingForm) await cancelPendingForm(record, "Interrupted from Discord");
     await api(`/api/session/${record.sessionId}/interrupt`, { method: "POST" }).catch(
       () => {},
     );
-    await channel.send("Interrupción enviada.");
+    await channel.send("Interruption sent.");
     return;
   }
   const record = state[channel.id];
@@ -1213,7 +1213,7 @@ async function handleText(channel, profile, text) {
     const forms = await listForms(record.sessionId);
     if (forms.length && !record.pendingForm) {
       await postForm(channel, record, forms[0]);
-      await channel.send("Respondé la pregunta de arriba con el número o el texto.");
+      await channel.send("Answer the question above with the number or the text.");
       return;
     }
   }
@@ -1259,15 +1259,15 @@ async function watchSession(channel, record, since) {
         if (!last || last.type === "idle") {
           followBackground(channel, record, sessionId, record.lastPostedAt ?? since).catch(() => {});
           if (postedCount > 0) {
-            await notifyOwner(channel, "✅ Turno terminado.").catch(() => {});
+            await notifyOwner(channel, "✅ Turn complete.").catch(() => {});
           }
           return;
         }
         const health = await inspectTurn(sessionId, since);
         if (health.error) {
           const detail =
-            health.error.error?.message ?? health.error.error?.type ?? "error del modelo";
-          await notifyOwner(channel, `⚠️ El modelo falló: ${detail}. Reintentá el mensaje.`);
+            health.error.error?.message ?? health.error.error?.type ?? "model error";
+          await notifyOwner(channel, `⚠️ The model failed: ${detail}. Retry the message.`);
           await api(`/api/session/${sessionId}/interrupt`, { method: "POST" }).catch(() => {});
           return;
         }
@@ -1277,13 +1277,13 @@ async function watchSession(channel, record, since) {
             warned = true;
             await notifyOwner(
               channel,
-              "⚠️ El modelo todavía no emitió nada. Si sigue así, mandá `!stop` y reintentá.",
+              "⚠️ The model has not emitted anything yet. If this continues, send `!stop` and try again.",
             );
           }
           if (silence > 300000) {
             await notifyOwner(
               channel,
-              "⏱️ 5 minutos sin respuesta del modelo; interrumpo la sesión para liberarla. Reintentá.",
+              "⏱️ 5 minutes without a model response; interrupting the session to release it. Try again.",
             );
             await api(`/api/session/${sessionId}/interrupt`, { method: "POST" }).catch(() => {});
             return;
@@ -1373,7 +1373,7 @@ client.once(Events.ClientReady, async (ready) => {
     }
     if (missing.length) {
       console.warn(
-        `falta Manage Webhooks en ${missing.join(", ")}; esos canales van a responder como Factoria`,
+        `missing Manage Webhooks in ${missing.join(", ")}; those channels will reply as Factoria`,
       );
     }
     await registerSlashCommands();
@@ -1409,7 +1409,7 @@ client.on(Events.MessageCreate, async (message) => {
   const text = message.content.trim();
   if (!text) {
     if (message.attachments.size) {
-      message.channel.send("Adjuntos todavía no soportados; pegá el path del archivo.").catch(() => {});
+      message.channel.send("Attachments are not supported yet; paste the file path.").catch(() => {});
     }
     return;
   }
@@ -1418,24 +1418,24 @@ client.on(Events.MessageCreate, async (message) => {
   if (text === "!stop") {
     const record = state[message.channelId];
     if (!record) {
-      message.channel.send("Sin sesión activa.").catch(() => {});
+      message.channel.send("No active session.").catch(() => {});
       return;
     }
-    if (record.pendingForm) await cancelPendingForm(record, "Interrumpido desde Discord");
+    if (record.pendingForm) await cancelPendingForm(record, "Interrupted from Discord");
     api(`/api/session/${record.sessionId}/interrupt`, { method: "POST" }).catch(() => {});
-    message.channel.send("Interrupción enviada.").catch(() => {});
+    message.channel.send("Interruption sent.").catch(() => {});
     return;
   }
   if (text === "!status") {
     const record = state[message.channelId];
     if (!record) {
-      message.channel.send("Sin sesión todavía para este canal.").catch(() => {});
+      message.channel.send("No session yet for this channel.").catch(() => {});
       return;
     }
-    const pending = record.pendingForm ? " (pregunta pendiente)" : "";
+    const pending = record.pendingForm ? " (pending question)" : "";
     message.channel
       .send(
-        `Sesión: \`${record.sessionId}\`\nDirectorio: \`${record.directory}\`\nAgente: \`${record.agent ?? "default"}\`${pending}`,
+        `Session: \`${record.sessionId}\`\nDirectory: \`${record.directory}\`\nAgent: \`${record.agent ?? "default"}\`${pending}`,
       )
       .catch(() => {});
     return;
@@ -1444,7 +1444,7 @@ client.on(Events.MessageCreate, async (message) => {
   if (text === "!notify" || text === "!ping") {
     notifyOwner(
       channel,
-      "🔔 Prueba de notificación. Si te llegó al celular, las menciones funcionan.",
+      "🔔 Notification test. If you got it on your phone, mentions work.",
     ).catch((error) => {
       channel.send(`Error: ${error.message.slice(0, 1500)}`).catch(() => {});
     });
@@ -1464,13 +1464,13 @@ client.on(Events.MessageCreate, async (message) => {
     const queued = (queuedAcks.get(message.channelId) ?? 0) + 1;
     if (queued > MAX_QUEUE) {
       message.channel
-        .send(`Cola llena (${MAX_QUEUE}). Esperá a que termine el turno actual.`)
+        .send(`Queue full (${MAX_QUEUE}). Wait for the current turn to finish.`)
         .catch(() => {});
       return;
     }
     queuedAcks.set(message.channelId, queued);
     message.channel
-      .send(`📥 Mensaje ${queued}/${MAX_QUEUE} en cola; se procesa al terminar el turno actual.`)
+      .send(`📥 Message ${queued}/${MAX_QUEUE} queued; it will run after the current turn finishes.`)
       .catch(() => {});
   }
 
@@ -1484,11 +1484,11 @@ client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
   const profile = profiles.get(interaction.channelId);
   if (!profile) {
-    await interaction.reply({ content: "Canal no configurado.", ephemeral: true }).catch(() => {});
+    await interaction.reply({ content: "Channel not configured.", ephemeral: true }).catch(() => {});
     return;
   }
   if (!ownerIds.has(interaction.user.id)) {
-    await interaction.reply({ content: "No autorizado.", ephemeral: true }).catch(() => {});
+    await interaction.reply({ content: "Unauthorized.", ephemeral: true }).catch(() => {});
     return;
   }
 
@@ -1499,17 +1499,17 @@ client.on(Events.InteractionCreate, async (interaction) => {
     const sessionId = sessionOption || state[interaction.channelId]?.sessionId;
     if (!sessionId) {
       await interaction
-        .reply({ content: "Sin sesión todavía para este canal.", ephemeral: true })
+        .reply({ content: "No session yet for this channel.", ephemeral: true })
         .catch(() => {});
       return;
     }
     await interaction.deferReply().catch(() => {});
     try {
       const body = await debugText(sessionId, lines, includeChildren);
-      const header = `🔍 Debug \`${sessionId}\` — últimas ${lines} líneas${
-        includeChildren ? " + subagentes" : ""
+      const header = `🔍 Debug \`${sessionId}\` — last ${lines} lines${
+        includeChildren ? " + subagents" : ""
       }`;
-      const chunks = splitMessage(`${header}\n${body || "(sin líneas)"}`);
+      const chunks = splitMessage(`${header}\n${body || "(no lines)"}`);
       await interaction.editReply(chunks[0]);
       for (const chunk of chunks.slice(1)) await interaction.followUp(chunk);
     } catch (error) {
@@ -1519,17 +1519,17 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 
   const busy = activeChannels.has(interaction.channelId);
-  let ack = "⏳ Trabajando…";
+  let ack = "⏳ Working…";
   if (busy) {
     const queued = (queuedAcks.get(interaction.channelId) ?? 0) + 1;
     if (queued > MAX_QUEUE) {
       await interaction
-        .reply({ content: `Cola llena (${MAX_QUEUE}). Esperá a que termine el turno actual.`, ephemeral: true })
+        .reply({ content: `Queue full (${MAX_QUEUE}). Wait for the current turn to finish.`, ephemeral: true })
         .catch(() => {});
       return;
     }
     queuedAcks.set(interaction.channelId, queued);
-    ack = `📥 Encolado ${queued}/${MAX_QUEUE}; se procesa al terminar el turno actual.`;
+    ack = `📥 Queued ${queued}/${MAX_QUEUE}; it will run after the current turn finishes.`;
   }
   await interaction.reply({ content: ack, ephemeral: true }).catch(() => {});
   const commandName = interaction.commandName;

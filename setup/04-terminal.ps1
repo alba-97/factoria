@@ -12,31 +12,31 @@ function Write-Step([string]$text) {
 }
 
 try {
-  Write-Step "Descargando Windows Terminal (kit Windows 10)"
+  Write-Step "Downloading Windows Terminal (Windows 10 kit)"
   $ProgressPreference = 'SilentlyContinue'
   Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
 
   if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
   Expand-Archive -Path $zip -DestinationPath $dir -Force
-  Write-Host "Extraido en $dir"
+  Write-Host "Extracted to $dir"
 
-  Write-Step "Instalando dependencias"
+  Write-Step "Installing dependencies"
   Get-ChildItem $dir -Recurse -Include *.appx,*.msix -File -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -notmatch '_(arm|arm64|x86)_' } |
     ForEach-Object {
-    Write-Host "Dependencia: $($_.Name)"
+    Write-Host "Dependency: $($_.Name)"
     Add-AppxPackage -Path $_.FullName -ErrorAction Stop
   }
 
-  Write-Step "Instalando Windows Terminal"
+  Write-Step "Installing Windows Terminal"
   $bundle = Get-ChildItem $dir -Recurse -Filter '*.msixbundle' -File | Select-Object -First 1
-  if (-not $bundle) { throw "No encontre el msixbundle de Terminal." }
+  if (-not $bundle) { throw "Could not find the Terminal msixbundle." }
   Add-AppxPackage -Path $bundle.FullName -ErrorAction Stop
 
-  Write-Step "Verificando"
+  Write-Step "Verifying"
   Get-AppxPackage -Name 'Microsoft.WindowsTerminal' | Select-Object Name,Version | Format-Table -AutoSize
   $wt = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\wt.exe'
-  Write-Host "wt.exe presente: $(Test-Path $wt)"
+  Write-Host "wt.exe present: $(Test-Path $wt)"
 }
 catch {
   Write-Host "ERROR: $($_.Exception.Message)"

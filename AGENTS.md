@@ -1,49 +1,50 @@
-# Credenciales transversales
+# Cross-cutting credentials
 
-Archivo: `C:\Users\Basilio\projects\factoria\credentials.env`
+File: `C:\Users\Basilio\projects\factoria\credentials.env`
 
-Contiene las credenciales que sirven para **todos** los proyectos:
+It contains credentials shared by **all** projects:
 
-| Clave | Uso |
+| Key | Use |
 |---|---|
-| `ATLAS_PUBLIC_KEY` + `ATLAS_PRIVATE_KEY` | MongoDB Atlas Admin API (crear/modificar proyectos, clusters y bases). Autenticación digest. |
-| `GITHUB_TOKEN` | PAT de GitHub para repos, PRs, issues y workflows. |
-| `GITHUB_TOKEN_FACTORIA` | Token de la identidad `factoria` (machine user o GitHub App) para pushear/abrir PRs como factoria. |
-| `NETLIFY_AUTH_TOKEN` | Personal access token de Netlify para crear/administrar sitios, deploys y variables de entorno. |
+| `ATLAS_PUBLIC_KEY` + `ATLAS_PRIVATE_KEY` | MongoDB Atlas Admin API (create/modify projects, clusters and databases). Digest auth. |
+| `GITHUB_TOKEN` | GitHub PAT for repos, PRs, issues and workflows. |
+| `GITHUB_TOKEN_FACTORIA` | Token for the `factoria` identity (machine user or GitHub App) to push/open PRs as factoria. |
+| `NETLIFY_AUTH_TOKEN` | Netlify personal access token to create/manage sites, deploys and environment variables. |
 
-## Reglas para agentes
+## Rules for agents
 
-1. Cargar el archivo **solo** cuando la tarea requiera Atlas Admin API o GitHub.
-2. Nunca imprimir ni copiar los valores en prompts, logs, commits, `board.json`,
-   reviews, specs, `request.md` ni mensajes al usuario. Referenciar por nombre.
-3. Los secretos de runtime de cada app van en `apps/<app>/.env` (ignorado por git),
-   no en este archivo.
-4. Este archivo no se versiona. Si un proyecto necesita el token, leerlo desde
-   esta ruta absoluta o desde una variable de entorno ya cargada.
+1. Load the file **only** when the task requires Atlas Admin API or GitHub.
+2. Never print or copy values in prompts, logs, commits, `board.json`, reviews,
+   specs, `request.md`, or user messages. Refer to them by name.
+3. Runtime secrets for each app go in `apps/<app>/.env` (git-ignored), not in
+   this file.
+4. The credentials file is not versioned. If a project needs the token, read it
+   from this absolute path or from an already-loaded environment variable.
 
-## Issues de GitHub
+## GitHub issues
 
-Todo pedido de producto/app se registra como issue en el repo GitHub de la app
-**antes** de arrancar el trabajo (intake), salvo que ya exista uno equivalente.
-**Issues y pull requests se escriben siempre en inglés** (título, body,
-comentarios y descripciones), sin importar el idioma del pedido o del chat.
+Every product/app request is recorded as an issue in the app's GitHub repo
+**before** starting work (intake), unless an equivalent one already exists.
+**Issues and pull requests are always written in English** (title, body,
+comments and descriptions), regardless of the language of the request or chat.
 
-1. Buscar primero en issues abiertos y cerrados del repo por título/keywords. Si
-   hay uno equivalente, reutilizarlo (no duplicar).
-2. Crearlo **como `factoria-bot`** con el token de la GitHub App
-   (`GITHUB_APP_ID` + `github-app.pem`), usando
+1. First search the repo's open and closed issues by title/keywords. If an
+   equivalent one exists, reuse it (do not duplicate).
+2. Create it **as `factoria-bot`** with the GitHub App token
+   (`GITHUB_APP_ID` + `github-app.pem`), using
    `node C:\Users\Basilio\projects\factoria\scripts\github-issue.mjs --input <issue.json>`
-   con el título y el body en un archivo UTF-8. Nunca usar `GITHUB_TOKEN` (identidad personal) ni
-   `GITHUB_TOKEN_FACTORIA` (vacío) para issues. Referenciarlo en
-   `factory/jobs/<app>/<id>/request.md` y en `board.json` (`issue`, `issueUrl`).
-3. Nunca pasar texto con acentos por un heredoc/pipe de PowerShell a `node`:
-   PowerShell lo re-codifica y los acentos salen como `?`. Escribir el body a un
-   archivo UTF-8 y que el script lo lea.
-4. Un pedido sin repo de app (infra local, bot, credenciales) no genera issue de
-   GitHub: se anota en el backlog del workspace o en el job correspondiente.
-5. Nunca pegar credenciales ni valores de `.env`/`credentials.env` en un issue.
+   with the title and body in a UTF-8 file. Never use `GITHUB_TOKEN` (personal
+   identity) or `GITHUB_TOKEN_FACTORIA` (empty) for issues. Reference it in
+   `factory/jobs/<app>/<id>/request.md` and in `board.json` (`issue`,
+   `issueUrl`).
+3. Never pass text with accents through a PowerShell heredoc/pipe to `node`:
+   PowerShell re-encodes it and accents come out as `?`. Write the body to a
+   UTF-8 file and have the script read it.
+4. A request without an app repo (local infra, bot, credentials) does not create
+   a GitHub issue: note it in the workspace backlog or in the corresponding job.
+5. Never paste credentials or `.env`/`credentials.env` values in an issue.
 
-## Carga en PowerShell
+## Loading in PowerShell
 
 ```powershell
 Get-Content C:\Users\Basilio\projects\factoria\credentials.env |
@@ -53,42 +54,43 @@ Get-Content C:\Users\Basilio\projects\factoria\credentials.env |
 
 ## Atlas
 
-La organización exige **API Access List**. La IP de salida de esta máquina es
-`138.122.156.201`; debe estar agregada en Atlas (Organization → Access Manager →
-API Access List) y la clave debe tener rol suficiente (Organization Owner o
-Project Owner) para crear/modificar bases.
+The organization requires an **API Access List**. This machine's egress IP is
+`138.122.156.201`; it must be added in Atlas (Organization → Access Manager →
+API Access List) and the key must have a sufficient role (Organization Owner or
+Project Owner) to create/modify databases.
 
-## Navegador siempre visible
+## Browser always visible
 
-Siempre que un agente use un navegador (Playwright, MCP, extensión o script
-propio) debe abrirse **visible y persistente**: `headless: false`, con ventana en
-el escritorio de Basilio, para que él pueda ver e interactuar. Nunca headless
-salvo pedido explícito en contrario.
+Whenever an agent uses a browser (Playwright, MCP, extension or custom script)
+it must open **visible and persistent**: `headless: false`, with a window on
+Basilio's desktop, so he can see and interact. Never headless unless explicitly
+requested otherwise.
 
-- Si el script termina, no cerrar la ventana: dejar el proceso vivo o el perfil
-  en disco para reutilizarla.
-- Preferir un proceso persistente con API local (ej.
-  `projects/aws/scripts/browser-control.mjs`) para que humano y agente compartan
-  la misma pestaña.
-- Los scripts de `projects/aws/scripts/` ya cumplen esto; no pasarlos a headless.
-- **Siempre usar el perfil** `C:\Users\Basilio\AppData\Local\Temp\pw-li-chrome`
-  con las extensiones **uBlock Origin Lite + Bitwarden** cargadas desde
+- If the script ends, do not close the window: leave the process alive or the
+  profile on disk for reuse.
+- Prefer a persistent process with a local API (e.g.
+  `projects/aws/scripts/browser-control.mjs`) so the human and agent share the
+  same tab.
+- Scripts in `projects/aws/scripts/` already comply; do not switch them to
+  headless.
+- **Always use the profile** `C:\Users\Basilio\AppData\Local\Temp\pw-li-chrome`
+  with the **uBlock Origin Lite + Bitwarden** extensions loaded from
   `C:\Users\Basilio\projects\resumixed\.opencode\playwright-mcp\extensions`
-  (`--disable-extensions-except=...` y `--load-extension=...` +
-  `ignoreDefaultArgs: ["--disable-extensions"]`). No crear perfiles nuevos sin
-  extensiones: la sesión de Bitwarden vive en ese perfil.
-- **PROHIBIDO** lanzar Playwright con cualquier otro `user-data-dir`, o sin
-  `--load-extension` de esas dos extensiones. Si no podés usar ese perfil, parás
-  y preguntás; no improvises un perfil nuevo.
+  (`--disable-extensions-except=...` and `--load-extension=...` +
+  `ignoreDefaultArgs: ["--disable-extensions"]`). Do not create new profiles
+  without extensions: the Bitwarden session lives in that profile.
+- **FORBIDDEN** to launch Playwright with any other `user-data-dir`, or without
+  `--load-extension` for those two extensions. If you cannot use that profile,
+  stop and ask; do not improvise a new profile.
 
-## Aprobaciones con link
+## Approvals with a link
 
-Todo pedido de aprobación al humano (gate de factoria, merge, deploy, borrado o
-cambio destructivo) debe incluir el **link directo a lo que hay que aprobar**:
+Every approval request to the human (factory gate, merge, deploy, deletion or
+destructive change) must include the **direct link to what needs approval**:
 
-- GitHub → URL del **PR** (y del issue si aplica).
-- Deploy/preview → URL del preview o del dashboard.
-- Si no hay URL → el **path absoluto** de la carpeta/archivo.
+- GitHub → **PR** URL (and issue if applicable).
+- Deploy/preview → preview or dashboard URL.
+- If there is no URL → the **absolute path** of the folder/file.
 
-Nunca pidas "aprobá el job X" sin el link. En el gate de factoria, Clara muestra
-`prUrl` (o preview/path) junto a `/factory approve`.
+Never ask "approve job X" without the link. In the factory gate, Clara shows
+`prUrl` (or preview/path) next to `/factory approve`.

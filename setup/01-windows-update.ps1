@@ -8,32 +8,32 @@ function Write-Step([string]$text) {
 }
 
 try {
-  Write-Step "Build actual: $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').CurrentBuild).$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').UBR) ($((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').DisplayVersion))"
+  Write-Step "Current build: $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').CurrentBuild).$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').UBR) ($((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').DisplayVersion))"
 
   $session = New-Object -ComObject Microsoft.Update.Session
   $searcher = $session.CreateUpdateSearcher()
-  Write-Step "Buscando actualizaciones"
+  Write-Step "Searching for updates"
   $result = $searcher.Search("IsInstalled=0")
   $feature = @($result.Updates | Where-Object { $_.Title -match '22H2' })
 
   if ($feature.Count -eq 0) {
-    throw "Windows Update no ofrece la actualizacion a 22H2."
+    throw "Windows Update does not offer the 22H2 update."
   }
 
   $coll = New-Object -ComObject Microsoft.Update.UpdateColl
   foreach ($u in $feature) {
-    Write-Host "Seleccionada: $($u.Title)"
+    Write-Host "Selected: $($u.Title)"
     if (-not $u.EulaAccepted) { $u.AcceptEula() }
     $coll.Add($u) | Out-Null
   }
 
-  Write-Step "Descargando (puede tardar bastante)"
+  Write-Step "Downloading (this may take a while)"
   $downloader = $session.CreateUpdateDownloader()
   $downloader.Updates = $coll
   $downloadResult = $downloader.Download()
   Write-Host "Download ResultCode: $($downloadResult.ResultCode)"
 
-  Write-Step "Instalando"
+  Write-Step "Installing"
   $installer = $session.CreateUpdateInstaller()
   $installer.Updates = $coll
   $installResult = $installer.Install()
@@ -41,11 +41,11 @@ try {
   Write-Host "RebootRequired: $($installResult.RebootRequired)"
 
   $build = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-  Write-Step "Build ahora: $($build.CurrentBuild).$($build.UBR) ($($build.DisplayVersion))"
+  Write-Step "Current build: $($build.CurrentBuild).$($build.UBR) ($($build.DisplayVersion))"
   if ($installResult.ResultCode -eq 2) {
-    Write-Host "OK: actualizacion instalada. Reinicia Windows para completar."
+    Write-Host "OK: update installed. Restart Windows to complete."
   } else {
-    Write-Host "ATENCION: ResultCode inesperado. Revisar el log."
+    Write-Host "WARNING: unexpected ResultCode. Check the log."
   }
 }
 catch {

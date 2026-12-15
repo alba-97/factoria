@@ -1,20 +1,20 @@
-# Playwright para factoria
+# Playwright for factoria
 
-Navegador **siempre visible** y **persistente** para los agentes que no pueden
-resolver una tarea por API. Ejemplos: alta de cuentas AWS/Outlook, DNS o dominios
-en Namecheap, y el fallback de Netlify cuando el token o el zone no alcanzan.
+**Always visible** and **persistent** browser for agents that cannot solve a
+task through an API. Examples: AWS/Outlook account setup, Namecheap DNS or
+domains, and the Netlify fallback when the token or zone is not enough.
 
-## Regla dura
+## Hard rule
 
-- `headless: false` siempre, salvo pedido explícito del humano.
-- Perfil único: `C:\Users\Basilio\AppData\Local\Temp\pw-li-chrome`.
-- Extensiones: **Bitwarden** + **uBlock Origin Lite**, cargadas desde
+- `headless: false` always, unless explicitly requested by the human.
+- Single profile: `C:\Users\Basilio\AppData\Local\Temp\pw-li-chrome`.
+- Extensions: **Bitwarden** + **uBlock Origin Lite**, loaded from
   `C:\Users\Basilio\projects\resumixed\.opencode\playwright-mcp\extensions`.
-- No crear perfiles nuevos. Si el perfil no existe, se crea con las extensiones;
-  si no podés cargarlas, pará y preguntá.
-- Al terminar un script no cierres la ventana: el proceso queda desprendido o el
-  perfil queda en disco.
-- Nunca imprimas credenciales, valores de `.env` ni passwords.
+- Do not create new profiles. If the profile does not exist, it is created with
+  the extensions; if you cannot load them, stop and ask.
+- When a script ends, do not close the window: the process stays detached or the
+  profile stays on disk.
+- Never print credentials, `.env` values or passwords.
 
 ## Variables
 
@@ -22,11 +22,11 @@ en Namecheap, y el fallback de Netlify cuando el token o el zone no alcanzan.
 | --- | --- |
 | `PW_PROFILE_DIR` | `C:\Users\Basilio\AppData\Local\Temp\pw-li-chrome` |
 | `PW_EXTENSIONS_DIR` | `...\resumixed\.opencode\playwright-mcp\extensions` |
-| `PW_CTL_PORT` | `9223` (API HTTP de control) |
-| `PW_CDP_PORT` | `9222` (CDP para `ensureBrowser`) |
+| `PW_CTL_PORT` | `9223` (HTTP control API) |
+| `PW_CDP_PORT` | `9222` (CDP for `ensureBrowser`) |
 | `START_URL` | `about:blank` |
 
-## Control por HTTP
+## HTTP control
 
 ```powershell
 cd C:\Users\Basilio\projects\factoria\playwright
@@ -34,17 +34,17 @@ npm install
 node browser-control.mjs
 ```
 
-Luego, desde otro proceso:
+Then, from another process:
 
 ```powershell
 $body = @{ op = "goto"; url = "https://www.namecheap.com" } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:9223 -Body $body
 ```
 
-Operaciones: `status`, `pages`, `goto`, `shot`, `fill`, `click`, `press`, `text`,
+Operations: `status`, `pages`, `goto`, `shot`, `fill`, `click`, `press`, `text`,
 `probe`, `eval`.
 
-## Desde un script
+## From a script
 
 ```js
 import { ensureBrowser } from "./lib/browser.mjs";
@@ -56,12 +56,12 @@ const { page } = await ensureBrowser({
 await page.screenshot({ path: "state/shots/aws.png" });
 ```
 
-`ensureBrowser` levanta Chromium con el perfil y las extensiones si no está
-corriendo, y se conecta por CDP. La ventana sobrevive al script.
+`ensureBrowser` launches Chromium with the profile and extensions if it is not
+running, and connects over CDP. The window survives the script.
 
-## Perfiles legacy
+## Legacy profiles
 
-`projects/aws/state/pw-profile-aws` y
-`projects/namecheap/state/pw-profile-namecheap` son perfiles históricos con
-sesiones ya abiertas. Los flujos nuevos usan `pw-li-chrome`; si un agente
-necesita el perfil histórico, lo indica explícitamente y nunca crea uno nuevo.
+`projects/aws/state/pw-profile-aws` and
+`projects/namecheap/state/pw-profile-namecheap` are historical profiles with
+already-open sessions. New flows use `pw-li-chrome`; if an agent needs the
+historical profile, it says so explicitly and never creates a new one.

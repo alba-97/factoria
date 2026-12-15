@@ -11,27 +11,27 @@ function Write-Step([string]$text) {
 }
 
 try {
-  Write-Step "Habilitando Microsoft-Windows-Subsystem-Linux"
+  Write-Step "Enabling Microsoft-Windows-Subsystem-Linux"
   $p1 = Start-Process dism.exe -ArgumentList '/online','/enable-feature','/featurename:Microsoft-Windows-Subsystem-Linux','/all','/norestart' -Wait -PassThru -NoNewWindow
   Write-Host "dism WSL exit: $($p1.ExitCode)"
 
-  Write-Step "Habilitando VirtualMachinePlatform"
+  Write-Step "Enabling VirtualMachinePlatform"
   $p2 = Start-Process dism.exe -ArgumentList '/online','/enable-feature','/featurename:VirtualMachinePlatform','/all','/norestart' -Wait -PassThru -NoNewWindow
   Write-Host "dism VMP exit: $($p2.ExitCode)"
 
-  Write-Step "Descargando WSL 3.0.5"
+  Write-Step "Downloading WSL 3.0.5"
   $ProgressPreference = 'SilentlyContinue'
   Invoke-WebRequest -Uri $wslUrl -OutFile $wslMsi -UseBasicParsing
-  Write-Host "Descargado: $wslMsi ($([math]::Round((Get-Item $wslMsi).Length/1MB,1)) MB)"
+  Write-Host "Downloaded: $wslMsi ($([math]::Round((Get-Item $wslMsi).Length/1MB,1)) MB)"
 
-  Write-Step "Instalando WSL"
+  Write-Step "Installing WSL"
   $p3 = Start-Process msiexec.exe -ArgumentList '/i',"`"$wslMsi`"",'/qn','/norestart' -Wait -PassThru -NoNewWindow
   Write-Host "msiexec exit: $($p3.ExitCode)"
   if ($p3.ExitCode -ne 0 -and $p3.ExitCode -ne 3010) {
-    throw "La instalacion de WSL fallo con codigo $($p3.ExitCode)."
+    throw "WSL installation failed with code $($p3.ExitCode)."
   }
 
-  Write-Step "Listo. Reinicia Windows para activar WSL2."
+  Write-Step "Done. Restart Windows to enable WSL2."
 }
 catch {
   Write-Host "ERROR: $($_.Exception.Message)"

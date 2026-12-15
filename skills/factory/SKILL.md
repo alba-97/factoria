@@ -182,13 +182,12 @@ then wait for all four background results before reading anything.
 
 ## Code conventions
 
-`CONVENTIONS.md` (global de factoria) aplica al builder y a los cuatro
-reviewers: sin `any`/`object`, rem (px solo 1px), sin comentarios, sin
-`try`/`catch` vacíos, sin `console.*` (salvo debug en un `catch`), componentes
-chicos sin duplicación, commits atómicos,
-lint + format + typecheck + tests y
-`npm audit` antes de cerrar. Pasá su path en el prompt del builder y de cada
-reviewer; un review bloquea si no se cumple.
+Factoria's `CONVENTIONS.md` (global) applies to the builder and to all four
+reviewers: no `any`/`object`, rem (px only 1px), no comments, no empty
+`try`/`catch`, no `console.*` (except debug in a `catch`), small components
+without duplication, atomic commits, lint + format + typecheck + tests and
+`npm audit` before closing. Pass its path in the builder and each reviewer
+prompt; a review blocks if it is not met.
 
 ## Loop
 
@@ -216,9 +215,9 @@ reviewer; un review bloquea si no se cumple.
 
 Spawn the builder (`description: builder-<app>-<id>`) pointing at the app path,
 `request.md`, `spec.md`, the app's `AGENTS.md` and `CONVENTIONS.md`. Tell it to
-implement on `factory/<id>`, cumplir las convenciones, update `build.md`, run
+implement on `factory/<id>`, follow the conventions, update `build.md`, run
 lint + format + typecheck + the test command, run `npm audit`, and commit
-atómicamente. Save its `sessionID`. When it reports DONE, verify the branch and
+atomically. Save its `sessionID`. When it reports DONE, verify the branch and
 `build.md`, then start review round 1.
 
 ### 3. Review round N
@@ -229,7 +228,7 @@ atómicamente. Save its `sessionID`. When it reports DONE, verify the branch and
 3. Spawn `security-reviewer`, `ux-reviewer`, `ui-reviewer`, and
    `code-reviewer` in parallel. Give each only: app path, job id, round number,
    `CONVENTIONS.md`, and the paths it must read/write. Do not pass other
-   reviewers' conclusions. Cada reviewer chequea las convenciones de su área.
+   reviewers' conclusions. Each reviewer checks the conventions for their area.
 4. End the turn and wait for all four `background-result` messages. Do not
    resume the builder because one file looks done.
 
@@ -268,12 +267,13 @@ in.
 4. Tell the user the job is at the human gate and **include the link to what
    needs approval** (`prUrl` for GitHub; otherwise the preview/dashboard URL or
    the absolute job folder). Show:
-   - **Aprobar:** <prUrl | previewUrl | path del job>
+   - **Approve:** <prUrl | previewUrl | job path>
    - `/factory human-review`
    - `/factory approve <app>/<id>`
    - `/factory rework <app>/<id> <note>`
 
-   Nunca pidas aprobar un job sin el link (o, si no hay URL, sin el path).
+   Never ask to approve a job without the link (or, if there is no URL, without
+   the path).
 
 Do **not** merge. A needs-human job stays there until a human command.
 
@@ -320,7 +320,7 @@ environment only and never write a token to a file.
 
 List every `needs-human` job with its display key, feature, decision, branch and
 the **link to what needs approval** (`prUrl` for GitHub; preview URL or absolute
-job path otherwise). Sin link no se lista como aprobable. Give the dashboard
+job path otherwise). Without a link it is not listed as approvable. Give the dashboard
 command from the workspace root:
 `cd factory && node serve.js` (or `python3 -m http.server 8000`), then open
 `http://localhost:8000/dashboard.html`. Do not change state.
@@ -357,9 +357,9 @@ Human merge gate:
 
 1. Resolve the job by `<app>/<id>` (or by `<id>` when only one job matches).
    Require `stage: "needs-human"`, `decision: "APPROVE"`, `demo: false`, and a
-   `prUrl` (or `previewUrl` / absolute job path) in the board. Si falta el link,
-   rechazá y pedí que se agregue antes de aprobar: no se aprueba a ciegas.
-   If the decision is `ESCALATE`, refuse and suggest `/factory rework`; if
+   `prUrl` (or `previewUrl` / absolute job path) in the board. If the link is
+   missing, reject and ask for it to be added before approving: never approve
+   blind. If the decision is `ESCALATE`, refuse and suggest `/factory rework`; if
    demo, refuse.
 2. Read the app registry. Require a clean tree in the app
    (`git -C <app.path> status --porcelain` is empty). Ensure branch

@@ -7,26 +7,26 @@
   "mentionReplies": true,
   "projectsRoot": "C:/Users/Basilio/projects",
   "autoInitProjects": true,
-  "projectsHint": "Proyecto de factoria. Para trabajo multi-paso usá /factory; podés spawnear los agentes de factoria.",
-  "generalCategory": "Canales de texto",
+  "projectsHint": "Factoria project. For multi-step work use /factory; you can spawn the factoria agents.",
+  "generalCategory": "Text Channels",
   "general": [
     {
       "channel": "general",
       "directory": "C:/Users/Basilio/projects/general",
       "agent": "dan",
-      "hint": "Asistente general del servidor. Respondé consultas y pedidos generales (infra, config, dudas). Para trabajo de producto derivá al canal del proyecto (Clara, /factory)."
+      "hint": "General server assistant. Answers general questions and requests (infra, config, questions). For product work, send it to the project channel (Clara, /factory)."
     },
     {
       "channel": "aws",
       "directory": "C:/Users/Basilio/projects/aws",
       "agent": "rengoku",
-      "hint": "Canal AWS. Rengoku orquesta: cuentas Outlook/AWS, créditos, migración de EC2 y DNS en Netlify. Pedí confirmación antes de borrar recursos o cambiar DNS."
+      "hint": "AWS channel. Rengoku administers AWS directly (CLI/console): account and resources, instances, storage, costs and security. Ask for confirmation before deleting resources or changing DNS."
     },
     {
       "channel": "namecheap",
       "directory": "C:/Users/Basilio/projects/namecheap",
       "agent": "namecheap",
-      "hint": "Canal de dominios y DNS en Namecheap. Backup de registros, tabla de cambios, confirmación y verificación por Playwright visible."
+      "hint": "Namecheap domains and DNS channel. Record backup, change table, confirmation and verification via visible Playwright."
     }
   ],
   "projects": [],

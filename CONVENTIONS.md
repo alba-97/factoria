@@ -1,62 +1,62 @@
-# Convenciones de código (Factoria)
+# Code conventions (Factoria)
 
-Aplican a **generación** (builder) y a **review** (code/ui/ux). Si el `AGENTS.md`
-de una app dice otra cosa, gana el de la app; si no dice nada, aplican estas.
-Cada regla tiene que poder verificarse en el diff.
+They apply to **generation** (builder) and **review** (code/ui/ux). If an app's
+`AGENTS.md` says otherwise, the app's rules win; if it says nothing, these
+apply. Every rule must be verifiable in the diff.
 
 ## TypeScript
 
-- **Prohibido `any` y `object`** como tipos. Usar `unknown` + narrowing, uniones
-  explícitas, `Record<string, T>` y tipos derivados (`Pick`, `Omit`,
-  `ReturnType`) antes que duplicar shapes.
-- Prohibido `@ts-ignore`. Si hace falta silenciar, `@ts-expect-error` con motivo.
-- Toda función declara su tipo de retorno cuando no es obvio.
+- **`any` and `object` are forbidden** as types. Use `unknown` + narrowing,
+  explicit unions, `Record<string, T>` and derived types (`Pick`, `Omit`,
+  `ReturnType`) before duplicating shapes.
+- `@ts-ignore` is forbidden. If silencing is needed, use `@ts-expect-error`
+  with a reason.
+- Every function declares its return type when it is not obvious.
 
 ## CSS / UI
 
-- Unidades en **rem**. `px` solo para **1px** (bordes/hairlines).
-- **Componentizar**: un componente por archivo, props explícitas, sin repetir
-  markup ni estilos. Si algo se repite dos veces, se extrae (componente, hook,
-  helper) antes de copiar.
+- Units in **rem**. `px` only for **1px** (borders/hairlines).
+- **Componentize**: one component per file, explicit props, no repeated markup
+  or styles. If something is repeated twice, extract it (component, hook,
+  helper) before copying.
 
-## Código
+## Code
 
-- **Sin comentarios.** El código se explica con nombres y estructura. Únicas
-  excepciones: directivas de tooling (`eslint-disable-next-line`,
-  `@ts-expect-error`) y TODOs pedidos explícitamente por el humano.
-- Sin duplicación evitable. Cambios mínimos y enfocados: nada de refactors
-  colaterales dentro de una feature.
-- **Prohibido `try {}` o `catch {}` vacíos.** El error se maneja (log, rethrow,
-  fallback) o se elimina el try/catch. Nunca tragarse una excepción.
-- **Sin `console.log`** (ni `console.*`) en el código de la app. Única excepción:
-  un log de debug dentro de un `catch` que si no quedaría vacío. Si el repo tiene
-  logger, usalo.
+- **No comments.** Code explains itself with names and structure. The only
+  exceptions: tooling directives (`eslint-disable-next-line`,
+  `@ts-expect-error`) and TODOs explicitly requested by the human.
+- No avoidable duplication. Minimal, focused changes: no collateral refactors
+  inside a feature.
+- **Empty `try {}` or `catch {}` are forbidden.** Handle the error (log,
+  rethrow, fallback) or remove the try/catch. Never swallow an exception.
+- **No `console.log`** (or `console.*`) in app code. Only exception: a debug log
+  inside a `catch` that would otherwise be empty. If the repo has a logger, use
+  it.
 
 ## Commits
 
-- **Atómicos**: un commit = un cambio lógico. `feat:`, `fix:`, `refactor:`,
-  `test:`, `chore:`. No mezclar refactor con feature ni tests con features
-  distintas. Nunca `git add -A`.
+- **Atomic**: one commit = one logical change. `feat:`, `fix:`, `refactor:`,
+  `test:`, `chore:`. Do not mix refactor with feature or tests with different
+  features. Never `git add -A`.
 
-## Definition of done (antes de commitear)
+## Definition of done (before committing)
 
-1. **Lint y formato**: `npm run lint` y `npm run format` (o `eslint --fix` +
-   `prettier --write`) sobre lo tocado. Sin errores ni warnings nuevos.
-2. **Typecheck**: `tsc --noEmit` (o el script del repo).
-3. **Tests**: el comando del repo, todo verde; cada comportamiento nuevo con
-   test.
-4. **Vulnerabilidades**: `npm audit` (mínimo `--omit=dev`). Arreglar con
-   `overrides` en `package.json` o upgrade de la dependencia. Si no se puede,
-   documentar en `build.md` el paquete, el CVE/severidad y el motivo.
+1. **Lint and format**: `npm run lint` and `npm run format` (or `eslint --fix` +
+   `prettier --write`) on touched files. No new errors or warnings.
+2. **Typecheck**: `tsc --noEmit` (or the repo script).
+3. **Tests**: the repo command, all green; every new behavior with a test.
+4. **Vulnerabilities**: `npm audit` (minimum `--omit=dev`). Fix with `overrides`
+   in `package.json` or a dependency upgrade. If that is not possible, document
+   the package, CVE/severity and reason in `build.md`.
 
-## Qué bloquea un review
+## What blocks a review
 
-- `any` u `object`.
-- `px` que no sea 1px, o unidades mezcladas.
-- Comentarios innecesarios (no directivas).
-- Duplicación evitable o componente gigante sin extraer.
-- `try`/`catch` vacíos o errores tragados.
-- `console.log`/`console.*` fuera de un `catch`.
-- Commits no atómicos o con archivos no relacionados.
-- Lint/formato/typecheck/tests sin correr, o `npm audit` con altas/críticas sin
-  resolver ni documentar.
+- `any` or `object`.
+- `px` other than 1px, or mixed units.
+- Unnecessary comments (not directives).
+- Avoidable duplication or a giant component that should be extracted.
+- Empty `try`/`catch` or swallowed errors.
+- `console.log`/`console.*` outside a `catch`.
+- Non-atomic commits or unrelated files.
+- Lint/format/typecheck/tests not run, or `npm audit` with unresolved or
+  undocumented highs/criticals.
