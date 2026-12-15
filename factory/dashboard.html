@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Factory</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='23' font-family='monospace' font-size='18' font-weight='bold' text-anchor='middle' fill='white'>F</text></svg>">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --panel-soft: #fbfbfd;
+    --ink: #111827;
+    --muted: #6b7280;
+    --faint: #9ca3af;
+    --line: #e5e7eb;
+    --line-strong: #d1d5db;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --pass: #047857;
+    --pass-bg: #ecfdf5;
+    --changes: #b45309;
+    --changes-bg: #fffbeb;
+    --human: #be123c;
+    --human-bg: #fff1f2;
+    --done: #0f766e;
+    --done-bg: #f0fdfa;
+    --shadow: 0 1px 2px rgba(17, 24, 39, .04), 0 8px 24px rgba(17, 24, 39, .05);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; min-height: 100%; }
+
+  body {
+    background:
+      radial-gradient(circle at 10% -10%, #eef2ff 0, rgba(238, 242, 255, 0) 34rem),
+      radial-gradient(circle at 90% 0%, #f0fdfa 0, rgba(240, 253, 250, 0) 28rem),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font: inherit; color: inherit; }
+
+  .app {
+    width: min(1760px, 100%);
+    margin: 0 auto;
+    padding: 26px 28px 40px;
+  }
+
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; }
+
+  .mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #4f46e5, #7c3aed);
+    color: #fff;
+    font: 800 19px/1 var(--mono);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, .28);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, rgba(255, 255, 255, .35), transparent 52%);
+  }
+
+  .eyebrow {
+    margin: 0 0 3px;
+    color: var(--muted);
+    font: 600 10px/1.2 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1;
+    letter-spacing: -.035em;
+    font-weight: 760;
+  }
+
+  .live-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .7);
+    color: var(--muted);
+    font: 600 11px/1 var(--mono);
+    white-space: nowrap;
+  }
+
+  .live .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--faint);
+  }
+
+  .live.live .dot { background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, .12); }
+  .live.offline .dot { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .14); }
+
+  .updated {
+    color: var(--faint);
+    font: 500 11px/1 var(--mono);
+    white-space: nowrap;
+  }
+
+  .loop {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, .03);
+    scrollbar-width: thin;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    min-width: 145px;
+    padding: 2px 0;
+  }
+
+  .step + .step::before {
+    content: "→";
+    color: var(--line-strong);
+    margin: 0 13px;
+    font: 500 13px/1 var(--mono);
+    flex: 0 0 auto;
+  }
+
+  .step-num {
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: 700 10px/1 var(--mono);
+  }
+
+  .step:last-child .step-num { background: var(--human-bg); color: var(--human); }
+
+  .step b { display: block; font-size: 12.5px; line-height: 1.25; font-weight: 650; }
+  .step small { display: block; color: var(--faint); font: 500 10px/1.3 var(--mono); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 15px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, .03);
+  }
+
+  .stat-value { font: 750 24px/1 var(--mono); letter-spacing: -.04em; }
+  .stat-label { color: var(--muted); font-size: 12px; text-align: right; }
+  .tone-indigo .stat-value { color: var(--accent); }
+  .tone-violet .stat-value { color: #7c3aed; }
+  .tone-rose .stat-value { color: var(--human); }
+  .tone-green .stat-value { color: var(--done); }
+
+  .apps-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: -4px 0 16px;
+  }
+
+  .apps-label {
+    color: var(--faint);
+    font: 650 9px/1 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-right: 2px;
+  }
+
+  .app-pill {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font: 600 11px/1 var(--mono);
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease, background .15s ease;
+  }
+
+  .app-pill:hover { border-color: #c7d2fe; color: var(--accent); }
+  .app-pill.active { background: var(--accent-soft); border-color: #c7d2fe; color: var(--accent); }
+  .app-pill .n { color: var(--faint); margin-left: 5px; }
+  .app-pill.active .n { color: #6366f1; }
+
+  .board {
+    display: grid;
+    grid-template-columns: 210px 230px minmax(255px, 1.2fr) 215px minmax(250px, 1.15fr) 230px;
+    gap: 13px;
+    align-items: start;
+    overflow-x: auto;
+    padding: 2px 2px 14px;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+  }
+
+  .lane {
+    background: rgba(255, 255, 255, .48);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px;
+    min-height: 220px;
+    scroll-snap-align: start;
+  }
+
+  .lane[data-stage="needs-human"] {
+    background: linear-gradient(180deg, #fff7f8, rgba(255, 255, 255, .55));
+    border-color: #fecdd3;
+  }
+
+  .lane[data-stage="done"] { background: rgba(240, 253, 250, .45); border-color: #ccfbf1; }
+
+  .lane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 3px 0;
+  }
+
+  .lane-title { display: flex; align-items: center; gap: 7px; }
+
+  .lane-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--faint);
+    flex: 0 0 auto;
+  }
+
+  .lane[data-stage="spec"] .lane-dot { background: #6366f1; }
+  .lane[data-stage="build"] .lane-dot { background: #2563eb; }
+  .lane[data-stage="review"] .lane-dot { background: #7c3aed; }
+  .lane[data-stage="decision"] .lane-dot { background: #0d9488; }
+  .lane[data-stage="needs-human"] .lane-dot { background: var(--human); box-shadow: 0 0 0 3px rgba(190, 18, 60, .12); }
+  .lane[data-stage="done"] .lane-dot { background: var(--done); }
+
+  .lane h2 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .01em;
+  }
+
+  .count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font: 700 10px/1 var(--mono);
+  }
+
+  .lane-hint {
+    margin: 6px 3px 11px;
+    color: var(--faint);
+    font: 500 10px/1.35 var(--mono);
+    min-height: 13px;
+  }
+
+  .cards { display: flex; flex-direction: column; gap: 9px; }
+
+  .empty {
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    padding: 17px 12px;
+    color: var(--faint);
+    font-size: 11.5px;
+    line-height: 1.4;
+    text-align: center;
+    background: rgba(255, 255, 255, .35);
+  }
+
+  .card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+
+  .card:hover, .card:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    box-shadow: 0 2px 4px rgba(17, 24, 39, .05), 0 14px 30px rgba(17, 24, 39, .09);
+    outline: none;
+  }
+
+  .card:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+
+  .card.needs-human {
+    border-color: #fecdd3;
+    box-shadow: 0 0 0 3px rgba(255, 241, 242, .9), var(--shadow);
+  }
+
+  .card.done { opacity: .76; }
+  .card.done:hover { opacity: 1; }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  .app-badge {
+    flex: 0 1 auto;
+    max-width: 118px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    background: #eef2ff;
+    border: 1px solid #e0e7ff;
+    color: #4338ca;
+    font: 700 8.5px/1 var(--mono);
+    letter-spacing: .02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .flags { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .flag {
+    padding: 3px 5px;
+    border-radius: 4px;
+    font: 700 8px/1 var(--mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .flag.demo { color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; }
+  .flag.human { color: var(--human); background: var(--human-bg); border: 1px solid #fecdd3; }
+  .flag.merged { color: var(--done); background: var(--done-bg); border: 1px solid #ccfbf1; }
+
+  .card h3 {
+    margin: 0 0 4px;
+    font-size: 13.5px;
+    line-height: 1.3;
+    font-weight: 680;
+    letter-spacing: -.01em;
+  }
+
+  .branch {
+    margin: 0;
+    color: var(--faint);
+    font: 500 9.5px/1.35 var(--mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rounds {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 11px 0 10px;
+  }
+
+  .round-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+  .round-label {
+    width: 19px;
+    flex: 0 0 auto;
+    color: var(--faint);
+    font: 600 8.5px/1 var(--mono);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 4px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    font: 700 8px/1 var(--mono);
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+
+  .chip .ico { font-size: 7.5px; }
+  .chip.pass { color: var(--pass); background: var(--pass-bg); border-color: #a7f3d0; }
+  .chip.changes { color: var(--changes); background: var(--changes-bg); border-color: #fde68a; }
+  .chip.pending { color: #9ca3af; background: #f9fafb; border-color: var(--line); border-style: dashed; }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .foot-left { display: flex; align-items: center; gap: 5px; min-width: 0; flex-wrap: wrap; }
+
+  .decision {
+    padding: 3px 5px;
+    border-radius: 4px;
+    font: 750 8px/1 var(--mono);
+    letter-spacing: .05em;
+  }
+
+  .decision.approve { color: var(--pass); background: var(--pass-bg); border: 1px solid #a7f3d0; }
+  .decision.escalate { color: var(--human); background: var(--human-bg); border: 1px solid #fecdd3; }
+
+  .muted { color: var(--muted); }
+  .small { font-size: 9.5px; }
+
+  .read {
+    color: var(--accent);
+    font: 650 9px/1 var(--mono);
+    white-space: nowrap;
+    opacity: .38;
+    transform: translateX(-2px);
+    transition: opacity .15s ease, transform .15s ease;
+  }
+
+  .card:hover .read, .card:focus-visible .read { opacity: 1; transform: translateX(0); }
+
+  .queue {
+    margin-top: 22px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 18px 17px;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, .03);
+  }
+
+  .queue-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .queue h2 { margin: 0; font-size: 13px; letter-spacing: -.01em; }
+  .queue code { color: var(--accent); background: var(--accent-soft); padding: 3px 6px; border-radius: 5px; font: 600 10px/1 var(--mono); }
+
+  .queue-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 7px 18px;
+  }
+
+  .queue-item { display: flex; align-items: baseline; gap: 7px; color: var(--ink); font-size: 12px; line-height: 1.4; }
+  .queue-item.done { color: var(--faint); text-decoration: line-through; }
+  .qmark { color: var(--accent); font: 700 10px/1 var(--mono); }
+  .queue-item.done .qmark { color: var(--pass); }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    color: var(--faint);
+    font: 500 10px/1.5 var(--mono);
+  }
+
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+  .foot a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .offline {
+    grid-column: 1 / -1;
+    background: var(--panel);
+    border: 1px solid #fde68a;
+    border-radius: 14px;
+    padding: 26px 28px;
+    max-width: 680px;
+  }
+
+  .offline h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.02em; }
+  .offline p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .offline pre {
+    margin: 0 0 12px;
+    background: #0f172a;
+    color: #e5e7eb;
+    border-radius: 8px;
+    padding: 13px 15px;
+    font: 12px/1.6 var(--mono);
+    overflow-x: auto;
+  }
+
+  .offline code { font-family: var(--mono); }
+
+  /* Drawer */
+  .drawer[hidden] { display: none; }
+  .drawer { position: fixed; inset: 0; z-index: 50; }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 24, 39, .34);
+    backdrop-filter: blur(2px);
+    animation: fade .16s ease-out;
+  }
+
+  .panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: min(880px, 95vw);
+    background: var(--panel);
+    box-shadow: -24px 0 70px rgba(17, 24, 39, .18);
+    display: flex;
+    flex-direction: column;
+    animation: slide .2s cubic-bezier(.2, .7, .3, 1);
+  }
+
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes slide { from { transform: translateX(22px); opacity: .5; } }
+
+  .drawer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 19px 22px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .drawer-head h2 {
+    margin: 2px 0 5px;
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+  }
+
+  .drawer-head .branch { white-space: normal; overflow: visible; }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+
+  .icon-btn:hover { background: #f9fafb; color: var(--ink); }
+
+  .drawer-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 11px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel-soft);
+  }
+
+  .stage-badge {
+    padding: 4px 7px;
+    border-radius: 5px;
+    font: 700 8.5px/1 var(--mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+  }
+
+  .stage-badge.needs-human { background: var(--human-bg); border-color: #fecdd3; color: var(--human); }
+  .stage-badge.done { background: var(--done-bg); border-color: #ccfbf1; color: var(--done); }
+  .stage-badge.review { background: #f5f3ff; border-color: #ddd6fe; color: #6d28d9; }
+
+  .meta-sep { width: 1px; height: 15px; background: var(--line-strong); margin: 0 4px; }
+
+  .drawer-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+  }
+
+  .files {
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    padding: 12px 10px 28px;
+    background: var(--panel-soft);
+  }
+
+  .file-group {
+    margin: 14px 8px 5px;
+    color: var(--faint);
+    font: 650 8.5px/1 var(--mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+
+  .file-group:first-child { margin-top: 3px; }
+
+  .file-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .file-btn:hover { background: #eef1f5; }
+  .file-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+
+  .file-btn .fp {
+    display: block;
+    margin-top: 2px;
+    color: var(--faint);
+    font: 500 8.5px/1.2 var(--mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-btn.active .fp { color: #818cf8; }
+
+  .md-wrap { overflow-y: auto; padding: 22px 26px 60px; }
+
+  .file-path { color: var(--faint); font: 500 10px/1.3 var(--mono); margin-bottom: 14px; }
+
+  .verdict {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 9px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font: 750 11px/1 var(--mono);
+    letter-spacing: .04em;
+    border: 1px solid transparent;
+  }
+
+  .verdict.pass { color: var(--pass); background: var(--pass-bg); border-color: #a7f3d0; }
+  .verdict.changes { color: var(--changes); background: var(--changes-bg); border-color: #fde68a; }
+  .verdict.escalate { color: var(--human); background: var(--human-bg); border-color: #fecdd3; }
+
+  .md { max-width: 700px; font-size: 13.5px; line-height: 1.65; }
+  .md h1 { margin: 0 0 14px; font-size: 22px; line-height: 1.25; letter-spacing: -.025em; }
+  .md h2 { margin: 24px 0 8px; font-size: 15px; line-height: 1.3; letter-spacing: -.01em; }
+  .md h3 { margin: 18px 0 6px; font-size: 13px; line-height: 1.3; }
+  .md p { margin: 0 0 11px; }
+  .md ul, .md ol { margin: 0 0 12px; padding-left: 22px; }
+  .md li { margin: 2px 0; }
+  .md strong { font-weight: 680; }
+  .md code {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 4px;
+    font: 500 11.5px/1.4 var(--mono);
+    word-break: break-word;
+  }
+  .md pre {
+    background: #0f172a;
+    color: #e5e7eb;
+    border-radius: 8px;
+    padding: 13px 15px;
+    overflow-x: auto;
+    margin: 0 0 14px;
+  }
+  .md pre code { background: transparent; border: 0; padding: 0; color: inherit; font-size: 11.5px; }
+  .md blockquote {
+    margin: 0 0 12px;
+    padding: 2px 0 2px 13px;
+    border-left: 3px solid var(--line-strong);
+    color: var(--muted);
+  }
+  .md hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+  .md a { color: var(--accent); text-decoration: none; border-bottom: 1px solid #c7d2fe; }
+  .md a:hover { border-color: var(--accent); }
+
+  .md ul.checklist { list-style: none; padding-left: 0; }
+  .md ul.checklist li { padding-left: 0; }
+  .md ul.checklist li.done { color: var(--muted); }
+  .md ul.checklist li .check { display: inline-block; width: 16px; color: var(--accent); font-family: var(--mono); }
+  .md ul.checklist li.done .check { color: var(--pass); }
+
+  .loading-files { padding: 8px; color: var(--faint); font-size: 11px; }
+  .drawer-empty { padding: 6px 0; color: var(--muted); font-size: 13px; }
+  .drawer-error { color: var(--human); font-size: 13px; }
+
+  body.drawer-open { overflow: hidden; }
+
+  @media (max-width: 900px) {
+    .app { padding: 20px 16px 30px; }
+    .top { flex-direction: column; gap: 12px; }
+    .live-wrap { justify-content: flex-start; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .board {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(230px, 82vw);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .loop { padding: 12px 14px; }
+    .step { min-width: 132px; }
+    .board {
+      grid-template-columns: 1fr;
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      overflow-x: visible;
+    }
+    .lane { min-height: 0; }
+    .drawer-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .files {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 9px 12px;
+      max-height: 68px;
+    }
+    .file-group { display: none; }
+    .file-btn { width: auto; min-width: 112px; border: 1px solid var(--line); background: var(--panel); }
+    .file-btn.active { border-color: #c7d2fe; }
+    .md-wrap { padding: 18px 18px 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">F</div>
+        <div>
+          <p class="eyebrow">OpenCode skill · subagents · multi-app workspace</p>
+          <h1>Software Factory</h1>
+        </div>
+      </div>
+      <div class="live-wrap">
+        <span class="live" id="live"><span class="dot"></span><span id="live-text">connecting</span></span>
+        <span class="updated" id="updated"></span>
+      </div>
+    </header>
+
+    <ol class="loop" aria-label="Factory loop">
+      <li class="step"><span class="step-num">01</span><span><b>Feature</b><small>/factory</small></span></li>
+      <li class="step"><span class="step-num">02</span><span><b>Spec</b><small>spec-writer</small></span></li>
+      <li class="step"><span class="step-num">03</span><span><b>Build</b><small>builder</small></span></li>
+      <li class="step"><span class="step-num">04</span><span><b>4 reviews</b><small>wait for all</small></span></li>
+      <li class="step"><span class="step-num">05</span><span><b>Approve</b><small>approver</small></span></li>
+      <li class="step"><span class="step-num">06</span><span><b>Human</b><small>/factory approve</small></span></li>
+    </ol>
+
+    <section class="stats" id="stats" aria-label="Factory summary"></section>
+
+    <nav class="apps-bar" id="apps" aria-label="Applications"></nav>
+
+    <main class="board" id="board" aria-label="Jobs by stage">
+      <div class="empty" style="grid-column: 1 / -1; padding: 40px;">Reading board.json…</div>
+    </main>
+
+    <section class="queue" aria-label="Backlog">
+      <div class="queue-head">
+        <h2>Backlog</h2>
+        <code>/factory next --app &lt;id&gt;</code>
+      </div>
+      <div class="queue-list" id="queue-list">
+        <p class="muted small">Reading backlog.md…</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>factory/board.json · apps.json · polled every 4s</span>
+      <span>serve from <code>factory/</code> with <code>python3 -m http.server 8000</code> or <code>node serve.js</code></span>
+    </footer>
+  </div>
+
+  <div class="drawer" id="drawer" hidden>
+    <div class="scrim" data-close></div>
+    <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <header class="drawer-head">
+        <div>
+          <p class="eyebrow" id="d-id"></p>
+          <h2 id="d-title"></h2>
+          <p class="branch" id="d-branch"></p>
+        </div>
+        <button class="icon-btn" id="drawer-close" type="button" aria-label="Close job files">×</button>
+      </header>
+      <div class="drawer-meta" id="d-meta"></div>
+      <div class="drawer-body">
+        <nav class="files" id="d-files" aria-label="Job files"></nav>
+        <div class="md-wrap">
+          <article id="d-content"></article>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+<script>
+  const STAGES = [
+    { id: "spec", label: "Spec", hint: "spec-writer writes spec.md", empty: "No job is being specified." },
+    { id: "build", label: "Build", hint: "builder commits on factory/<id>", empty: "Builder is idle." },
+    { id: "review", label: "Review", hint: "4 reviewers · wait for all", empty: "No review round is open." },
+    { id: "decision", label: "Approve", hint: "approver writes decision.md", empty: "Nothing is waiting for a decision." },
+    { id: "needs-human", label: "Human gate", hint: "read the files, then approve or rework", empty: "No job needs a human." },
+    { id: "done", label: "Done", hint: "merged into main", empty: "Nothing merged yet." }
+  ];
+
+  const REVIEWERS = [
+    { key: "security", label: "SEC", name: "Security" },
+    { key: "ux", label: "UX", name: "UX" },
+    { key: "ui", label: "UI", name: "UI design" },
+    { key: "code", label: "CODE", name: "Code" }
+  ];
+
+  const state = {
+    board: null,
+    apps: null,
+    appFilter: "all",
+    selected: null,
+    files: [],
+    activeFile: null,
+    token: 0,
+    lastFocus: null
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const boardEl = $("#board");
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[ch]);
+  }
+
+  function inlineMarkdown(text) {
+    const codes = [];
+    let out = escapeHtml(text).replace(/`([^`]+)`/g, (_, code) => {
+      codes.push(code);
+      return "\u0000" + (codes.length - 1) + "\u0000";
+    });
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+      const safe = /^(https?:\/\/|\.{0,2}\/|#)/.test(href) ? href : "#";
+      return '<a href="' + safe + '" target="_blank" rel="noopener">' + label + "</a>";
+    });
+    return out.replace(/\u0000(\d+)\u0000/g, (_, index) => "<code>" + codes[Number(index)] + "</code>");
+  }
+
+  function renderMarkdown(markdown) {
+    const lines = String(markdown ?? "").replace(/\r\n/g, "\n").split("\n");
+    let html = "";
+    let inCode = false;
+    let code = [];
+    let list = null;
+
+    const closeList = () => {
+      if (list) {
+        html += "</" + list + ">";
+        list = null;
+      }
+    };
+
+    for (const raw of lines) {
+      if (raw.trimStart().startsWith("```")) {
+        if (inCode) {
+          html += "<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>";
+          code = [];
+          inCode = false;
+        } else {
+          closeList();
+          inCode = true;
+        }
+        continue;
+      }
+
+      if (inCode) {
+        code.push(raw);
+        continue;
+      }
+
+      const line = raw.trimEnd();
+      if (!line.trim()) {
+        closeList();
+        continue;
+      }
+
+      const heading = line.match(/^(#{1,6})\s+(.*)$/);
+      if (heading) {
+        closeList();
+        const level = heading[1].length;
+        html += "<h" + level + ">" + inlineMarkdown(heading[2]) + "</h" + level + ">";
+        continue;
+      }
+
+      const check = line.match(/^[-*]\s+\[([ xX])\]\s+(.*)$/);
+      if (check) {
+        if (list !== "ul") {
+          closeList();
+          html += '<ul class="checklist">';
+          list = "ul";
+        }
+        const done = check[1].toLowerCase() === "x";
+        html += '<li class="' + (done ? "done" : "") + '"><span class="check">' + (done ? "✓" : "○") + "</span>" + inlineMarkdown(check[2]) + "</li>";
+        continue;
+      }
+
+      if (/^[-*]\s+/.test(line)) {
+        if (list !== "ul") {
+          closeList();
+          html += "<ul>";
+          list = "ul";
+        }
+        html += "<li>" + inlineMarkdown(line.replace(/^[-*]\s+/, "")) + "</li>";
+        continue;
+      }
+
+      if (/^\d+\.\s+/.test(line)) {
+        if (list !== "ol") {
+          closeList();
+          html += "<ol>";
+          list = "ol";
+        }
+        html += "<li>" + inlineMarkdown(line.replace(/^\d+\.\s+/, "")) + "</li>";
+        continue;
+      }
+
+      if (/^>\s?/.test(line)) {
+        closeList();
+        html += "<blockquote>" + inlineMarkdown(line.replace(/^>\s?/, "")) + "</blockquote>";
+        continue;
+      }
+
+      if (/^---+$/.test(line)) {
+        closeList();
+        html += "<hr>";
+        continue;
+      }
+
+      closeList();
+      html += "<p>" + inlineMarkdown(line) + "</p>";
+    }
+
+    closeList();
+    if (inCode) html += "<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>";
+    return html;
+  }
+
+  function formatTime(iso) {
+    if (!iso) return "";
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return String(iso);
+    return new Intl.DateTimeFormat(undefined, {
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(date);
+  }
+
+  function roundsFor(job) {
+    if (Array.isArray(job.rounds) && job.rounds.length) return job.rounds;
+    if (job.round) return [{ round: job.round, reviews: job.reviews || {} }];
+    return [];
+  }
+
+  function chip(key, value) {
+    const reviewer = REVIEWERS.find((item) => item.key === key);
+    const label = reviewer ? reviewer.label : key.toUpperCase();
+    const name = reviewer ? reviewer.name : key;
+    const raw = String(value || "pending").toLowerCase();
+    const kind = raw === "pass" ? "pass" : raw === "changes" || raw === "error" ? "changes" : "pending";
+    const icon = kind === "pass" ? "✓" : kind === "changes" ? "!" : "·";
+    const shown = raw === "pass" ? "PASS" : raw === "changes" ? "CHANGES" : raw === "error" ? "ERROR" : "PENDING";
+    return '<span class="chip ' + kind + '" title="' + escapeHtml(name + ": " + shown) + '"><span class="ico" aria-hidden="true">' + icon + "</span>" + escapeHtml(label) + "</span>";
+  }
+
+  function progressText(job) {
+    if (job.stage === "done") return "Merged";
+    if (job.stage === "needs-human") return "Human gate";
+    if (job.stage === "review") return "Round " + (job.round || 1) + " of 2";
+    if (job.stage === "build") return job.round ? "Fixing round " + job.round : "Building";
+    if (job.stage === "spec") return "Writing spec";
+    if (job.stage === "decision") return "Approver reading";
+    return "";
+  }
+
+  function jobKey(job) {
+    return (job.app || "app") + "/" + job.id;
+  }
+
+  function appEntries() {
+    const map = new Map();
+    const configured = state.apps && Array.isArray(state.apps.apps) ? state.apps.apps : [];
+    configured.forEach((app) => {
+      if (app && app.id) map.set(app.id, app);
+    });
+    (state.board ? state.board.jobs : []).forEach((job) => {
+      if (job.app && !map.has(job.app)) map.set(job.app, { id: job.app });
+    });
+    return [...map.values()];
+  }
+
+  function visibleJobs() {
+    const jobs = state.board ? state.board.jobs : [];
+    return state.appFilter === "all" ? jobs : jobs.filter((job) => job.app === state.appFilter);
+  }
+
+  function renderApps() {
+    const entries = appEntries();
+    if (state.appFilter !== "all" && !entries.some((app) => app.id === state.appFilter)) {
+      state.appFilter = "all";
+    }
+    const total = state.board ? state.board.jobs.length : 0;
+    const pills = ['<span class="apps-label">Apps</span>',
+      '<button class="app-pill' + (state.appFilter === "all" ? " active" : "") + '" type="button" data-app="all">All<span class="n">' + total + "</span></button>"];
+    entries.forEach((app) => {
+      const count = state.board ? state.board.jobs.filter((job) => job.app === app.id).length : 0;
+      pills.push('<button class="app-pill' + (state.appFilter === app.id ? " active" : "") + '" type="button" data-app="' + escapeHtml(app.id) + '">' +
+        escapeHtml(app.name || app.id) + '<span class="n">' + count + "</span></button>");
+    });
+    $("#apps").innerHTML = pills.join("");
+  }
+
+  function renderCard(job) {
+    const rounds = roundsFor(job);
+    const rows = rounds.map((round) => {
+      return '<div class="round-row"><span class="round-label">R' + escapeHtml(round.round) + "</span>" +
+        REVIEWERS.map((reviewer) => chip(reviewer.key, round.reviews ? round.reviews[reviewer.key] : "pending")).join("") +
+        "</div>";
+    }).join("");
+
+    const flags = (job.stage === "needs-human" ? '<span class="flag human">Human gate</span>' : "") +
+      (job.stage === "done" ? '<span class="flag merged">Merged</span>' : "") +
+      (job.demo ? '<span class="flag demo">Sample</span>' : "");
+
+    const decision = job.decision
+      ? '<span class="decision ' + escapeHtml(job.decision.toLowerCase()) + '">' + escapeHtml(job.decision) + "</span>"
+      : "";
+
+    return '<button class="card ' + escapeHtml(job.stage) + '" type="button" data-app="' + escapeHtml(job.app || "") + '" data-job="' + escapeHtml(job.id) + '">' +
+      '<div class="card-top">' +
+        '<span class="app-badge">' + escapeHtml(job.app || "app") + "</span>" +
+        '<span class="flags">' + flags + "</span>" +
+      "</div>" +
+      "<h3>" + escapeHtml(job.feature) + "</h3>" +
+      '<p class="branch">' + escapeHtml(job.branch) + "</p>" +
+      '<div class="rounds">' + (rows || '<div class="round-row"><span class="round-label">—</span><span class="muted small">No review round yet</span></div>') + "</div>" +
+      '<div class="card-foot">' +
+        '<span class="foot-left">' + decision + '<span class="muted small">' + escapeHtml(progressText(job)) + "</span></span>" +
+        '<span class="read">Read files →</span>' +
+      "</div>" +
+    "</button>";
+  }
+
+  function renderLane(stage) {
+    const jobs = visibleJobs()
+      .filter((job) => job.stage === stage.id)
+      .sort((a, b) => jobKey(b).localeCompare(jobKey(a)));
+
+    return '<section class="lane" data-stage="' + stage.id + '">' +
+      '<header class="lane-head">' +
+        '<div class="lane-title"><span class="lane-dot"></span><h2>' + stage.label + "</h2></div>" +
+        '<span class="count">' + jobs.length + "</span>" +
+      "</header>" +
+      '<p class="lane-hint">' + stage.hint + "</p>" +
+      '<div class="cards">' + (jobs.length ? jobs.map(renderCard).join("") : '<div class="empty">' + stage.empty + "</div>") + "</div>" +
+    "</section>";
+  }
+
+  function renderBoard() {
+    if (!state.board) return;
+    boardEl.innerHTML = STAGES.map(renderLane).join("");
+  }
+
+  function computeStats() {
+    const jobs = visibleJobs();
+    return [
+      { label: "In flight", value: jobs.filter((job) => ["spec", "build", "review", "decision"].includes(job.stage)).length, tone: "indigo" },
+      { label: "Review rounds", value: jobs.reduce((sum, job) => sum + roundsFor(job).length, 0), tone: "violet" },
+      { label: "Human gate", value: jobs.filter((job) => job.stage === "needs-human").length, tone: "rose" },
+      { label: "Merged", value: jobs.filter((job) => job.stage === "done").length, tone: "green" }
+    ];
+  }
+
+  function renderStats() {
+    $("#stats").innerHTML = computeStats().map((stat) =>
+      '<div class="stat tone-' + stat.tone + '"><span class="stat-value">' + stat.value + '</span><span class="stat-label">' + stat.label + "</span></div>"
+    ).join("");
+  }
+
+  function renderOffline(error) {
+    boardEl.innerHTML = '<div class="offline">' +
+      "<h2>Can’t read board.json</h2>" +
+      "<p>The dashboard needs a local web server; opening the file directly blocks fetch.</p>" +
+      "<pre><code>cd factory\npython3 -m http.server 8000</code></pre>" +
+      "<p>Then open <a href=\"http://localhost:8000/dashboard.html\">http://localhost:8000/dashboard.html</a>. No Python? Run <code>node serve.js</code> from the same folder.</p>" +
+      '<p class="small muted">' + escapeHtml(error && error.message ? error.message : "board.json not reachable") + "</p>" +
+    "</div>";
+  }
+
+  function setStatus(mode, text) {
+    const live = $("#live");
+    live.className = "live " + mode;
+    $("#live-text").textContent = text;
+  }
+
+  async function loadBoard() {
+    try {
+      const response = await fetch("board.json?t=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status + " for board.json");
+      const data = await response.json();
+      if (!data || !Array.isArray(data.jobs)) throw new Error("board.json has no jobs array");
+
+      state.board = data;
+      setStatus("live", "live");
+      $("#updated").textContent = data.updated ? "updated " + formatTime(data.updated) : "";
+      renderApps();
+      renderStats();
+      renderBoard();
+
+      if (state.selected) {
+        const current = data.jobs.find((job) => jobKey(job) === jobKey(state.selected));
+        if (current) {
+          state.selected = current;
+          updateDrawerMeta(current);
+        } else {
+          closeDrawer();
+        }
+      }
+    } catch (error) {
+      setStatus("offline", "offline");
+      $("#updated").textContent = "";
+      if (!state.board) renderOffline(error);
+    }
+  }
+
+  async function loadApps() {
+    try {
+      const response = await fetch("apps.json?t=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      if (data && Array.isArray(data.apps)) state.apps = data;
+    } catch {
+      state.apps = null;
+    }
+    renderApps();
+  }
+
+  async function loadBacklog() {
+    try {
+      const response = await fetch("backlog.md?t=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const text = await response.text();
+      const items = text.split(/\r?\n/).filter((line) => /^- \[[ xX]\]/.test(line)).slice(0, 8);
+      const target = $("#queue-list");
+      if (!items.length) {
+        target.innerHTML = '<p class="muted small">Backlog is empty. Add a feature to backlog.md.</p>';
+        return;
+      }
+      target.innerHTML = items.map((line) => {
+        const done = /^- \[[xX]\]/.test(line);
+        const label = line.replace(/^- \[[ xX]\]\s*/, "");
+        return '<div class="queue-item ' + (done ? "done" : "") + '"><span class="qmark">' + (done ? "✓" : "○") + "</span><span>" + escapeHtml(label) + "</span></div>";
+      }).join("");
+    } catch {
+      $("#queue-list").innerHTML = '<p class="muted small">backlog.md unavailable.</p>';
+    }
+  }
+
+  function stageLabel(stage) {
+    const found = STAGES.find((item) => item.id === stage);
+    return found ? found.label : stage;
+  }
+
+  function updateDrawerMeta(job) {
+    $("#d-id").textContent = (job.app ? job.app + " · " : "") + job.id;
+    $("#d-title").textContent = job.feature;
+    $("#d-branch").textContent = job.branch;
+
+    const rounds = roundsFor(job);
+    const latest = rounds[rounds.length - 1];
+    const chips = latest
+      ? REVIEWERS.map((reviewer) => chip(reviewer.key, latest.reviews ? latest.reviews[reviewer.key] : "pending")).join("")
+      : "";
+
+    $("#d-meta").innerHTML =
+      '<span class="stage-badge ' + escapeHtml(job.stage) + '">' + escapeHtml(stageLabel(job.stage)) + "</span>" +
+      (job.demo ? '<span class="flag demo">Sample</span>' : "") +
+      (job.decision ? '<span class="decision ' + escapeHtml(job.decision.toLowerCase()) + '">' + escapeHtml(job.decision) + "</span>" : "") +
+      '<span class="meta-sep"></span>' +
+      chips +
+      '<span class="muted small">' + escapeHtml(progressText(job)) + "</span>";
+  }
+
+  function buildCandidates(job) {
+    const candidates = [{ group: "Job", label: "Request", path: "request.md" }];
+
+    // Do not probe files the board says do not exist yet; that keeps the
+    // browser console clean while a round is still filling in.
+    if (job.stage !== "spec") {
+      candidates.push({ group: "Job", label: "Spec", path: "spec.md" });
+      candidates.push({ group: "Job", label: "Build", path: "build.md" });
+    }
+
+    roundsFor(job).forEach((round) => {
+      REVIEWERS.forEach((reviewer) => {
+        const verdict = round.reviews ? round.reviews[reviewer.key] : null;
+        if (verdict && verdict !== "pending") {
+          candidates.push({
+            group: "Round " + round.round,
+            label: reviewer.name,
+            path: "round-" + round.round + "/review-" + reviewer.key + ".md"
+          });
+        }
+      });
+    });
+
+    if (job.decision) {
+      candidates.push({ group: "Gate", label: "Decision", path: "decision.md" });
+    }
+    if (Number(job.cycle || 1) > 1) {
+      candidates.push({ group: "Gate", label: "Human feedback", path: "human-feedback.md" });
+    }
+    return candidates;
+  }
+
+  async function loadJobFiles(job) {
+    const candidates = buildCandidates(job);
+    const results = await Promise.all(candidates.map(async (file) => {
+      try {
+        const response = await fetch(
+          "jobs/" + encodeURIComponent(job.app) + "/" + encodeURIComponent(job.id) + "/" + file.path + "?t=" + Date.now(),
+          { cache: "no-store" }
+        );
+        if (!response.ok) return null;
+        return { ...file, text: await response.text() };
+      } catch {
+        return null;
+      }
+    }));
+    return results.filter(Boolean);
+  }
+
+  function renderFileList(files, activePath) {
+    let html = "";
+    let group = null;
+    for (const file of files) {
+      if (file.group !== group) {
+        html += '<div class="file-group">' + escapeHtml(file.group) + "</div>";
+        group = file.group;
+      }
+      html += '<button class="file-btn' + (file.path === activePath ? " active" : "") + '" type="button" data-path="' + escapeHtml(file.path) + '">' +
+        escapeHtml(file.label) +
+        '<span class="fp">' + escapeHtml(file.path) + "</span>" +
+      "</button>";
+    }
+    $("#d-files").innerHTML = html;
+  }
+
+  function showFile(file) {
+    state.activeFile = file.path;
+    document.querySelectorAll(".file-btn").forEach((button) => {
+      button.classList.toggle("active", button.dataset.path === file.path);
+    });
+
+    const lines = file.text.replace(/\r\n/g, "\n").split("\n");
+    let verdict = null;
+    if (lines.length && /^(VERDICT:\s*(PASS|CHANGES)|APPROVE|ESCALATE)$/.test(lines[0].trim())) {
+      verdict = lines[0].trim();
+      lines.shift();
+    }
+
+    let banner = "";
+    if (verdict) {
+      const kind = /CHANGES/.test(verdict) ? "changes" : /ESCALATE/.test(verdict) ? "escalate" : "pass";
+      banner = '<div class="verdict ' + kind + '">' + escapeHtml(verdict) + "</div>";
+    }
+
+    $("#d-content").innerHTML =
+      '<div class="file-path">' + escapeHtml(file.path) + "</div>" +
+      banner +
+      '<div class="md">' + renderMarkdown(lines.join("\n")) + "</div>";
+  }
+
+  async function openJob(app, id) {
+    const key = app + "/" + id;
+    const job = state.board && state.board.jobs.find((item) => jobKey(item) === key);
+    if (!job) return;
+
+    state.selected = job;
+    state.lastFocus = document.activeElement;
+    state.activeFile = null;
+    const token = ++state.token;
+
+    const drawer = $("#drawer");
+    drawer.hidden = false;
+    document.body.classList.add("drawer-open");
+    updateDrawerMeta(job);
+    $("#d-files").innerHTML = '<p class="loading-files">Reading job files…</p>';
+    $("#d-content").innerHTML = '<p class="muted">Loading…</p>';
+    $("#drawer-close").focus();
+
+    const files = await loadJobFiles(job);
+    if (token !== state.token) return;
+
+    if (!files.length) {
+      $("#d-files").innerHTML = "";
+      $("#d-content").innerHTML = '<p class="drawer-empty">No markdown files found for this job.</p>';
+      return;
+    }
+
+    state.files = files;
+    const preferred = files.find((file) => file.path === "spec.md") || files[0];
+    renderFileList(files, preferred.path);
+    showFile(preferred);
+  }
+
+  function closeDrawer() {
+    $("#drawer").hidden = true;
+    document.body.classList.remove("drawer-open");
+    state.selected = null;
+    state.files = [];
+    state.activeFile = null;
+    state.token += 1;
+    if (state.lastFocus && typeof state.lastFocus.focus === "function") state.lastFocus.focus();
+  }
+
+  boardEl.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-job]");
+    if (card) openJob(card.dataset.app, card.dataset.job);
+  });
+
+  $("#apps").addEventListener("click", (event) => {
+    const pill = event.target.closest("[data-app]");
+    if (!pill) return;
+    state.appFilter = pill.dataset.app;
+    renderApps();
+    renderStats();
+    renderBoard();
+  });
+
+  $("#d-files").addEventListener("click", (event) => {
+    const button = event.target.closest(".file-btn");
+    if (!button) return;
+    const file = state.files.find((item) => item.path === button.dataset.path);
+    if (file) showFile(file);
+  });
+
+  $("#drawer").addEventListener("click", (event) => {
+    if (event.target.closest("[data-close]")) closeDrawer();
+  });
+
+  $("#drawer-close").addEventListener("click", closeDrawer);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !$("#drawer").hidden) closeDrawer();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) loadBoard();
+  });
+
+  loadApps();
+  loadBoard();
+  loadBacklog();
+  setInterval(loadBoard, 4000);
+  setInterval(loadBacklog, 12000);
+</script>
+</body>
+</html>

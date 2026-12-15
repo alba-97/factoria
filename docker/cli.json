@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "mouse": true,
+  "terminal": {
+    "copy": "manual"
+  },
+  "keybinds": {
+    "prompt.paste": false
+  }
+}

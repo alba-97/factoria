@@ -1,0 +1,8 @@
+node_modules
+**/node_modules
+.playwright-mcp
+*.tgz
+workspace-export
+clipboard
+.env
+*.pid

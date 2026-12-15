@@ -1,0 +1,35 @@
+{
+  "guildId": "",
+  "ownerIds": [],
+  "autoCreate": true,
+  "projectsCategory": "Projects",
+  "registerSlashCommands": true,
+  "mentionReplies": true,
+  "projectsRoot": "C:/Users/Basilio/projects",
+  "autoInitProjects": true,
+  "projectsHint": "Proyecto de factoria. Para trabajo multi-paso usá /factory; podés spawnear los agentes de factoria.",
+  "generalCategory": "Canales de texto",
+  "general": [
+    {
+      "channel": "general",
+      "directory": "C:/Users/Basilio/projects/general",
+      "agent": "dan",
+      "hint": "Asistente general del servidor. Respondé consultas y pedidos generales (infra, config, dudas). Para trabajo de producto derivá al canal del proyecto (Clara, /factory)."
+    },
+    {
+      "channel": "aws",
+      "directory": "C:/Users/Basilio/projects/aws",
+      "agent": "rengoku",
+      "hint": "Canal AWS. Rengoku orquesta: cuentas Outlook/AWS, créditos, migración de EC2 y DNS en Netlify. Pedí confirmación antes de borrar recursos o cambiar DNS."
+    },
+    {
+      "channel": "namecheap",
+      "directory": "C:/Users/Basilio/projects/namecheap",
+      "agent": "namecheap",
+      "hint": "Canal de dominios y DNS en Namecheap. Backup de registros, tabla de cambios, confirmación y verificación por Playwright visible."
+    }
+  ],
+  "projects": [],
+  "jobsCategory": "Job Search",
+  "jobs": []
+}

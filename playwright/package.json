@@ -1,0 +1,13 @@
+{
+  "name": "@factoria/playwright",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Visible persistent Chromium helpers for factoria agents",
+  "scripts": {
+    "control": "node browser-control.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}
