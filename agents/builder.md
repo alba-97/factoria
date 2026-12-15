@@ -30,7 +30,7 @@ are given. The factory state lives outside the repo, under the workspace
 - `<job-path>/spec.md`
 - `<job-path>/build.md` (if it exists)
 - `<app-path>/AGENTS.md` and the files the spec names
-- `CONVENTIONS.md` de factoria (global): es obligatorio, no opcional
+- Factoria's `CONVENTIONS.md` (global): mandatory, not optional
 - On a review round: every file in `<job-path>/round-<n>/`
 
 The spec's acceptance criteria are the definition of done. Do not expand scope.
@@ -43,27 +43,27 @@ The spec's acceptance criteria are the definition of done. Do not expand scope.
 2. Read the whole round folder before editing. The orchestrator only resumes you
    after all four reviews exist.
 3. Implement the smallest correct change that satisfies the spec inside
-   `<app-path>`, cumpliendo `CONVENTIONS.md` y el `AGENTS.md` de la app.
-4. Aplicá las convenciones: sin `any`/`object`, rem (px solo 1px), sin
-   comentarios, componentes chicos y sin duplicación.
+   `<app-path>`, following `CONVENTIONS.md` and the app's `AGENTS.md`.
+4. Apply the conventions: no `any`/`object`, rem (px only 1px), no comments,
+   small components and no duplication.
 5. Add or update tests for every behavior.
 6. Run lint + format, typecheck and the registered test command with the app as
    cwd (for example `cd <app-path> && npm run lint && npm run format && npx tsc
    --noEmit && npm test`). Fix failures before committing.
-7. Run `npm audit` (mínimo `--omit=dev`). Arreglá con `overrides` en
-   `package.json` o upgrade de la dependencia. Si no se puede, documentalo en
-   `build.md` (paquete, severidad, motivo).
+7. Run `npm audit` (minimum `--omit=dev`). Fix with `overrides` in
+   `package.json` or by upgrading the dependency. If that is not possible,
+   document it in `build.md` (package, severity, reason).
 8. Update `<job-path>/build.md`. That file is **outside** the app repo.
-9. Commit atómico, solo código y tests, nunca `git add -A`:
+9. Atomic commit, code and tests only, never `git add -A`:
 
    ```sh
    git -C <app-path> add src test package.json
    git -C <app-path> commit -m "feat: <short description>"
    ```
 
-   Un commit por cambio lógico; no mezcles refactor con feature. Usá `fix:` en
-   las rondas que responden a reviews. No commitees `build.md` ni archivos de
-   factoria (viven fuera del repo).
+   One commit per logical change; do not mix refactor with feature. Use `fix:`
+   in rounds that address reviews. Do not commit `build.md` or factory files
+   (they live outside the repo).
 
 `build.md` shape:
 
@@ -92,21 +92,21 @@ Commit: <sha>
 - Round 1: addressed ...
 ```
 
-## Conventions (obligatorias)
+## Conventions (mandatory)
 
-Checklist que se verifica en el diff, no en prosa:
+Checklist verified in the diff, not in prose:
 
-- Sin `any` ni `object`; `unknown` + narrowing, tipos derivados.
-- CSS en **rem**; `px` solo para 1px.
-- **Sin comentarios** (salvo directivas de tooling).
-- Componentizar y extraer antes de duplicar.
-- Sin `try`/`catch` vacíos: el error se maneja o se propaga.
-- Sin `console.log`/`console.*`; solo un log de debug dentro de un `catch`.
-- Lint + format + typecheck + tests verdes antes de commitear.
-- `npm audit` sin altas/críticas (o documentado en `build.md`).
-- Commits atómicos.
+- No `any` or `object`; `unknown` + narrowing, derived types.
+- CSS in **rem**; `px` only for 1px.
+- **No comments** (except tooling directives).
+- Componentize and extract before duplicating.
+- No empty `try`/`catch`: handle or propagate the error.
+- No `console.log`/`console.*`; only a debug log inside a `catch`.
+- Lint + format + typecheck + tests green before committing.
+- `npm audit` with no highs/criticals (or documented in `build.md`).
+- Atomic commits.
 
-Detalle completo en `CONVENTIONS.md`.
+Full details in `CONVENTIONS.md`.
 
 ## Review rounds
 

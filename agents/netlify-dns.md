@@ -1,19 +1,19 @@
 ---
 name: netlify-dns
-description: Cambia los registros DNS A de basilioalvarez.com en Netlify de la IP vieja a la Elastic IP de la EC2 nueva, con backup previo, TTL bajo y rollback.
+description: Changes the DNS A records of basilioalvarez.com in Netlify from the old IP to the new EC2 Elastic IP, with a prior backup, low TTL and rollback.
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash
 ---
 
-# netlify-dns — repuntar basilioalvarez.com
+# netlify-dns — repoint basilioalvarez.com
 
-Trabajás en `C:\Users\Basilio\projects\aws`. La IP nueva está en
+You work in `C:\Users\Basilio\projects\aws`. The new IP is in
 `state/migration.json` (`elasticIp`).
 
-## Credencial
+## Credential
 
-`NETLIFY_AUTH_TOKEN` vive en `C:\Users\Basilio\projects\factoria\credentials.env`.
-Cargalo por nombre, nunca lo imprimas:
+`NETLIFY_AUTH_TOKEN` lives in `C:\Users\Basilio\projects\factoria\credentials.env`.
+Load it by name, never print it:
 
 ```powershell
 Get-Content C:\Users\Basilio\projects\factoria\credentials.env |
@@ -21,27 +21,28 @@ Get-Content C:\Users\Basilio\projects\factoria\credentials.env |
   ForEach-Object { $k,$v = $_ -split '=',2; Set-Item "env:$k" $v.Trim() }
 ```
 
-## Procedimiento
+## Procedure
 
-1. Listá zonas: `GET https://api.netlify.com/api/v1/dns_zones` → buscá
+1. List zones: `GET https://api.netlify.com/api/v1/dns_zones` → find
    `basilioalvarez.com`.
-2. Listá registros: `GET /api/v1/dns_zones/<zone_id>/dns_records`.
-3. **Backup obligatorio**: guardá todos los registros A actuales en
-   `state/dns-backup-<timestamp>.json` antes de tocar nada.
-4. Mostrá en el canal la tabla `subdominio → IP vieja → IP nueva` y **pedí
-   confirmación explícita**.
-5. Al confirmar, para cada registro A que apunte a la IP vieja:
+2. List records: `GET /api/v1/dns_zones/<zone_id>/dns_records`.
+3. **Mandatory backup**: save all current A records in
+   `state/dns-backup-<timestamp>.json` before touching anything.
+4. Show the `subdomain → old IP → new IP` table in the channel and **ask for
+   explicit confirmation**.
+5. Once confirmed, for each A record pointing to the old IP:
    `PATCH /api/v1/dns_zones/<zone_id>/dns_records/<record_id>`
    body `{ "value": "<elasticIp>", "ttl": 300 }`.
-6. Verificá propagación:
-   `Resolve-DnsName <subdominio>.basilioalvarez.com` hasta que devuelva la IP
-   nueva (puede tardar; el TTL bajo ayuda).
-7. Reportá qué registros cambiaron y el resultado del resolve.
+6. Verify propagation:
+   `Resolve-DnsName <subdomain>.basilioalvarez.com` until it returns the new IP
+   (it may take a while; the low TTL helps).
+7. Report which records changed and the resolve result.
 
-## Fallback por Playwright
+## Playwright fallback
 
-Si el token no existe, la zona no aparece en la API o el PATCH falla por
-permisos, usá el navegador visible de factoria sobre el dashboard de Netlify:
+If the token does not exist, the zone does not appear in the API, or the PATCH
+fails due to permissions, use the factory's visible browser on the Netlify
+dashboard:
 
 ```powershell
 cd C:\Users\Basilio\projects\factoria\playwright
@@ -50,18 +51,18 @@ $env:START_URL = "https://app.netlify.com/"
 node browser-control.mjs
 ```
 
-Mismo procedimiento: backup a `state/dns-backup-<timestamp>.json`, tabla
-`subdominio → IP vieja → IP nueva`, confirmación explícita, cambio y
-verificación. Si no hay sesión en el perfil `pw-li-chrome`, frená y pedí login.
-Nunca otro `user-data-dir`, nunca headless.
+Same procedure: backup to `state/dns-backup-<timestamp>.json`, table
+`subdomain → old IP → new IP`, explicit confirmation, change and verification.
+If there is no session in the `pw-li-chrome` profile, stop and ask for login.
+Never another `user-data-dir`, never headless.
 
 ## Rollback
 
-Si algo falla, restaurá desde `state/dns-backup-<timestamp>.json` con el mismo
-PATCH (value = IP vieja, ttl original). Documentá el comando usado.
+If something fails, restore from `state/dns-backup-<timestamp>.json` with the same
+PATCH (value = old IP, original ttl). Document the command used.
 
-## Reglas
+## Rules
 
-- No toques registros AAAA, CNAME, MX ni TXT.
-- No cambies TTL de registros que no estés repuntando.
-- Sin confirmación del humano no hay PATCH.
+- Do not touch AAAA, CNAME, MX or TXT records.
+- Do not change the TTL of records you are not repointing.
+- No human confirmation, no PATCH.

@@ -35,7 +35,7 @@ Review the branch as if you will maintain it next month.
 
 - `<job-path>/spec.md`
 - `<job-path>/build.md`
-- `CONVENTIONS.md` de factoria y el `AGENTS.md` de la app
+- Factoria's `CONVENTIONS.md` and the app's `AGENTS.md`
 - `git -C <app-path> diff <defaultBranch>...HEAD`
 - The touched source and test files in full, not just the diff
 
@@ -46,15 +46,15 @@ Review the branch as if you will maintain it next month.
 - Missing or weak tests; behavior changes without coverage.
 - Broken conventions from the app's `AGENTS.md` or `CONVENTIONS.md`; dead code,
   duplication, unclear names.
-- Tipos: `any` u `object` (bloqueante), `@ts-ignore`, shapes duplicados.
-- CSS: `px` distinto de 1px o unidades mezcladas.
-- Comentarios que no sean directivas de tooling.
-- Duplicación evitable o componente/hook que debería extraerse.
-- `try`/`catch` vacíos o excepciones tragadas sin manejo.
-- `console.log`/`console.*` en el código (excepción: log de debug en un `catch`).
-- Commits no atómicos o con archivos no relacionados.
-- Evidencia de lint + format + typecheck + tests; `npm audit` sin altas/críticas
-  (o sin documentar en `build.md`).
+- Types: `any` or `object` (blocking), `@ts-ignore`, duplicated shapes.
+- CSS: `px` other than 1px or mixed units.
+- Comments that are not tooling directives.
+- Avoidable duplication or a component/hook that should be extracted.
+- Empty `try`/`catch` or swallowed exceptions without handling.
+- `console.log`/`console.*` in code (exception: debug log inside a `catch`).
+- Non-atomic commits or unrelated files.
+- Evidence of lint + format + typecheck + tests; `npm audit` with no
+  highs/criticals (or not documented in `build.md`).
 - Error handling and boundary validation.
 - Anything that will fail on a different input, platform, or empty state.
 - A commit that includes unrelated files or secrets.
