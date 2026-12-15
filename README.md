@@ -87,10 +87,7 @@ Then, from OpenCode in `C:\Users\Basilio\projects\factoria`:
 | --- | --- |
 | `clara` | factory interface (primary) |
 | `dan` | general assistant (primary) |
-| `rengoku` | AWS orchestrator (primary) |
-| `aws-account` | Outlook + AWS root, passwords in Bitwarden |
-| `aws-challenges` | credits and service sweep |
-| `aws-migration` | AMI + instance + Elastic IP |
+| `rengoku` | AWS administration (primary) |
 | `netlify-dns` | Netlify DNS (API with Playwright fallback) |
 | `namecheap` | Namecheap domains and DNS via Playwright |
 | `spec-writer` | testable spec |
