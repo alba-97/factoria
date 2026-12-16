@@ -120,6 +120,45 @@ let channelForHelp = null;
 
 const SLASH_COMMANDS = ["factoria"];
 
+async function saveAttachments(message, profile) {
+  const dir = join(profile.directory, "inbox", "discord");
+  mkdirSync(dir, { recursive: true });
+  const results = [];
+  for (const attachment of message.attachments.values()) {
+    const safeName = (attachment.name || "attachment").replace(/[^A-Za-z0-9._-]/g, "_");
+    const target = join(dir, `${message.id}-${safeName}`);
+    try {
+      const response = await fetch(attachment.url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const buffer = Buffer.from(await response.arrayBuffer());
+      writeFileSync(target, buffer);
+      results.push({ path: target, name: attachment.name, contentType: attachment.contentType, error: null });
+    } catch (error) {
+      console.error(`attachment download failed (${attachment.name}):`, error.message);
+      results.push({ path: null, name: attachment.name, contentType: attachment.contentType, error: error.message });
+    }
+  }
+  return results;
+}
+
+function attachmentBlock(results) {
+  const saved = results.filter((item) => item.path);
+  const failed = results.filter((item) => !item.path);
+  const lines = [];
+  if (saved.length) {
+    lines.push("Attached files (saved locally):");
+    for (const item of saved) {
+      const meta = [item.name, item.contentType].filter(Boolean).join(", ");
+      lines.push(`- ${item.path}${meta ? ` (${meta})` : ""}`);
+    }
+  }
+  if (failed.length) {
+    lines.push("Attachments that failed to download:");
+    for (const item of failed) lines.push(`- ${item.name}: ${item.error}`);
+  }
+  return lines.join("\n");
+}
+
 function parseCommand(text) {
   const match = text.match(/^[/!]([a-zA-Z0-9_-]+)(?:\s+([\s\S]*))?$/);
   return match ? { name: match[1], args: (match[2] ?? "").trim() } : null;
@@ -1407,12 +1446,17 @@ client.on(Events.MessageCreate, async (message) => {
   if (!profile) return;
   if (!ownerIds.has(message.author.id)) return;
   const text = message.content.trim();
-  if (!text) {
-    if (message.attachments.size) {
-      message.channel.send("Attachments are not supported yet; paste the file path.").catch(() => {});
+  let prompt = text;
+  if (message.attachments.size) {
+    const results = await saveAttachments(message, profile);
+    const block = attachmentBlock(results);
+    prompt = text ? `${text}\n\n${block}` : block;
+    if (!results.some((item) => item.path) && !text) {
+      message.channel.send("Could not download the attachments.").catch(() => {});
+      return;
     }
-    return;
   }
+  if (!prompt) return;
 
   // These must run immediately, even while a turn is active.
   if (text === "!stop") {
@@ -1474,7 +1518,7 @@ client.on(Events.MessageCreate, async (message) => {
       .catch(() => {});
   }
 
-  enqueue(message.channelId, () => handleText(message.channel, profile, text)).catch((error) => {
+  enqueue(message.channelId, () => handleText(message.channel, profile, prompt)).catch((error) => {
     console.error("message error:", error);
     message.channel.send(`Error: ${error.message.slice(0, 1500)}`).catch(() => {});
   });

@@ -94,7 +94,8 @@ Messages without a slash also go to the channel agent. Bot commands:
 - The bot is **owner-only**: only configured IDs can use it.
 - It has the same permissions as a local agent (files, shell, git, MCP,
   Playwright). The Discord token is a credential: do not commit it.
-- Discord attachments are not uploaded to OpenCode yet (v1). Paste the path.
+- Discord attachments are saved to `<workspace>/inbox/discord/` and their local
+  paths are appended to the prompt.
 - Interactive questions/permissions are translated into numbered-option
   messages.
 - If the PC shuts down or sleeps, the bot stops responding.
