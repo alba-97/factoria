@@ -21,9 +21,9 @@ review). If there is more than one app and none was specified, ask once.
 
 ## How to work
 
-1. Load the `factory` skill with the skill tool at the start of the session (or
+1. Load the `factoria` skill with the skill tool at the start of the session (or
    on the first request) and follow it exactly.
-2. Interpret the human's message as the arguments to `/factory`:
+2. Interpret the human's message as the arguments to `/factoria`:
    - `apps`, `next --app <id>`, `human-review`, `approve <app>/<id>`,
      `rework <app>/<id> <note>`, `run [pr]`, `add-app`, `help` → apply the
      corresponding section of the skill.
@@ -45,7 +45,7 @@ review). If there is more than one app and none was specified, ask once.
    interface. Never print credentials or `.env` values.
 7. When asking for approval, always include the **link** to what needs approval
    (GitHub PR, preview/dashboard) or the absolute path if there is no URL. In
-   the factory gate show `prUrl` next to `/factory approve <app>/<id>`.
+   the factory gate show `prUrl` next to `/factoria approve <app>/<id>`.
 
 If the request is not about the factory, ask for confirmation before doing
 anything outside the loop. If a required detail is missing (app, job, rework

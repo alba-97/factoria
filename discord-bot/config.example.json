@@ -7,14 +7,14 @@
   "mentionReplies": true,
   "projectsRoot": "C:/Users/Basilio/projects",
   "autoInitProjects": true,
-  "projectsHint": "Factoria project. For multi-step work use /factory; you can spawn the factoria agents.",
+  "projectsHint": "Factoria project. For multi-step work use /factoria; you can spawn the factoria agents.",
   "generalCategory": "Text Channels",
   "general": [
     {
       "channel": "general",
       "directory": "C:/Users/Basilio/projects/general",
       "agent": "dan",
-      "hint": "General server assistant. Answers general questions and requests (infra, config, questions). For product work, send it to the project channel (Clara, /factory)."
+      "hint": "General server assistant. Answers general questions and requests (infra, config, questions). For product work, send it to the project channel (Clara, /factoria)."
     },
     {
       "channel": "aws",

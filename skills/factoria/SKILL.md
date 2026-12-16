@@ -1,6 +1,6 @@
 ---
-name: Factory
-description: Run the multi-app software factory in this workspace — spec, build, four parallel reviews, an approver, and a human gate. Use when the user types /factory, asks to run a factory job, check the board, approve or rework a job, or view factory status.
+name: Factoria
+description: Run the multi-app software factory in this workspace — spec, build, four parallel reviews, an approver, and a human gate. Use when the user types /factoria, asks to run a factory job, check the board, approve or rework a job, or view factory status.
 ---
 
 # Software Factory
@@ -49,11 +49,11 @@ apps/<app-id>/                one independent git repo per app
    A human rework starts a new cycle (two more rounds allowed).
 4. **The builder owns the feature branch.** It works and commits on
    `factory/<job-id>` inside the target app repo. Never let feature code land on
-   the app's default branch outside `/factory approve`. The one exception is a
-   `/factory run` job: its feature branch is the PR head branch.
+   the app's default branch outside `/factoria approve`. The one exception is a
+   `/factoria run` job: its feature branch is the PR head branch.
 5. **Verdicts are line 1.** Every review starts with `VERDICT: PASS` or
    `VERDICT: CHANGES`. `decision.md` starts with `APPROVE` or `ESCALATE`.
-6. **The approver never merges.** Only the human command `/factory approve` does.
+6. **The approver never merges.** Only the human command `/factoria approve` does.
 7. **Demo jobs** (`"demo": true` in the board) are dashboard examples. Never
    merge, rework, or resume them.
 8. **One active job at a time**, across every app. If any job is in `spec`,
@@ -101,7 +101,7 @@ transition. Trust the app's `AGENTS.md` over any assumption. Use the registered
 ```
 factory/apps.json                   app registry
 factory/board.json                  durable state + dashboard data (you only)
-factory/backlog.md                  per-app backlog for /factory next
+factory/backlog.md                  per-app backlog for /factoria next
 factory/dashboard.html              read-only visual board
 factory/serve.js                    static server
 factory/jobs/<app>/<id>/
@@ -113,7 +113,7 @@ factory/jobs/<app>/<id>/
   round-<n>/review-ui.md            ui-reviewer writes
   round-<n>/review-code.md          code-reviewer writes
   decision.md                       approver writes
-  human-feedback.md                 you write on /factory rework
+  human-feedback.md                 you write on /factoria rework
 ```
 
 Board shape (keep it valid JSON; write after every transition):
@@ -268,9 +268,9 @@ in.
    needs approval** (`prUrl` for GitHub; otherwise the preview/dashboard URL or
    the absolute job folder). Show:
    - **Approve:** <prUrl | previewUrl | job path>
-   - `/factory human-review`
-   - `/factory approve <app>/<id>`
-   - `/factory rework <app>/<id> <note>`
+   - `/factoria human-review`
+   - `/factoria approve <app>/<id>`
+   - `/factoria rework <app>/<id> <note>`
 
    Never ask to approve a job without the link (or, if there is no URL, without
    the path).
@@ -279,14 +279,14 @@ Do **not** merge. A needs-human job stays there until a human command.
 
 ## Commands
 
-Dispatch on `$ARGUMENTS` from the `/factory` command.
+Dispatch on `$ARGUMENTS` from the `/factoria` command.
 
-### `/factory apps`
+### `/factoria apps`
 
 List registered apps with id, path, default branch, and test command. Do not
 change state.
 
-### `/factory add-app <path> [--id <id>]`
+### `/factoria add-app <path> [--id <id>]`
 
 Register an existing git repo under `apps/`. Verify the resolved path is inside
 `apps/` and is a git repo. Derive the id from the folder name (kebab-case)
@@ -294,18 +294,18 @@ unless `--id` is given, read its current branch as `defaultBranch`, and use
 `npm test` as `testCommand` when it has a `package.json`. Write
 `factory/apps.json`. Never write inside the app.
 
-### `/factory <feature> [--app <id>]`
+### `/factoria <feature> [--app <id>]`
 
 Run the full loop for a new feature from intake to `needs-human`.
 
-### `/factory next [--app <id>]`
+### `/factoria next [--app <id>]`
 
 Read the app's section in `factory/backlog.md` and take the first line matching
 `- [ ]`. If none, say the queue is empty. Mark it
 `- [x] <text> — <app>/<job-id>` after intake, then run the normal new-feature
 loop. Do not invent work.
 
-### `/factory run [<pr>] [--app <id>] [--label <label>]`
+### `/factoria run [<pr>] [--app <id>] [--label <label>]`
 
 PR-driven intake. Read `factory/apps.json`, map each app's `origin` remote to a
 GitHub repo, and list open PRs carrying the label (default `factoria`). Process
@@ -316,7 +316,7 @@ push the branch so the PR reflects the work, and never merge. `<pr>` limits the
 run to one PR; `--app` filters to one app. Use `GITHUB_TOKEN`/`GH_TOKEN` from the
 environment only and never write a token to a file.
 
-### `/factory human-review [--app <id>]`
+### `/factoria human-review [--app <id>]`
 
 List every `needs-human` job with its display key, feature, decision, branch and
 the **link to what needs approval** (`prUrl` for GitHub; preview URL or absolute
@@ -325,7 +325,7 @@ command from the workspace root:
 `cd factory && node serve.js` (or `python3 -m http.server 8000`), then open
 `http://localhost:8000/dashboard.html`. Do not change state.
 
-### `/factory audit [--url <url>] [--app <id>]`
+### `/factoria audit [--url <url>] [--app <id>]`
 
 Read-only runtime audit of a deployed app with Playwright. The tool lives at
 `factory/audit/audit.mjs` and writes to `factory/audits/<host>-<stamp>/`
@@ -351,7 +351,7 @@ Read-only runtime audit of a deployed app with Playwright. The tool lives at
    sensitive paths). Authenticated flows that write data are only allowed
    against a staging URL with a separate database.
 
-### `/factory approve <app>/<id>`
+### `/factoria approve <app>/<id>`
 
 Human merge gate:
 
@@ -359,7 +359,7 @@ Human merge gate:
    Require `stage: "needs-human"`, `decision: "APPROVE"`, `demo: false`, and a
    `prUrl` (or `previewUrl` / absolute job path) in the board. If the link is
    missing, reject and ask for it to be added before approving: never approve
-   blind. If the decision is `ESCALATE`, refuse and suggest `/factory rework`; if
+   blind. If the decision is `ESCALATE`, refuse and suggest `/factoria rework`; if
    demo, refuse.
 2. Read the app registry. Require a clean tree in the app
    (`git -C <app.path> status --porcelain` is empty). Ensure branch
@@ -374,7 +374,7 @@ Human merge gate:
    The board lives outside the repo, so there is nothing else to commit.
 5. Do not push unless the human explicitly asks.
 
-### `/factory rework <app>/<id> <note>`
+### `/factoria rework <app>/<id> <note>`
 
 1. Require `stage: "needs-human"` and a non-empty note.
 2. Write/append `factory/jobs/<app>/<id>/human-feedback.md` with the date and

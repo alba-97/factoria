@@ -93,4 +93,4 @@ destructive change) must include the **direct link to what needs approval**:
 - If there is no URL → the **absolute path** of the folder/file.
 
 Never ask "approve job X" without the link. In the factory gate, Clara shows
-`prUrl` (or preview/path) next to `/factory approve`.
+`prUrl` (or preview/path) next to `/factoria approve`.

@@ -1,7 +1,7 @@
 # Factoria
 
 Source of truth and **single root** of the factory. This is where the agents,
-the skill, the `/factory` command, the rules, Playwright, the Discord bot and
+the skill, the `/factoria` command, the rules, Playwright, the Discord bot and
 the factory state live. Apps are git repos under `apps/`.
 
 ```
@@ -9,8 +9,8 @@ factoria/
   factory/                 state: apps.json, board.json, backlog.md, jobs/, dashboard
   apps/<app-id>/           app repos (independent git repos)
   agents/                  factory agents
-  skills/factory/          loop skill
-  commands/factory.md      /factory command
+  skills/factoria/          loop skill
+  commands/factoria.md      /factoria command
   AGENTS.md                cross-cutting rules
   CONVENTIONS.md           code conventions
   workspace-template/      template for creating new workspaces
@@ -75,10 +75,10 @@ git clone <repo> apps\<app-id>
 Then, from OpenCode in `C:\Users\Basilio\projects\factoria`:
 
 ```text
-/factory add-app apps/<app-id> --id <app-id>
-/factory <feature> --app <app-id>
-/factory human-review
-/factory approve <app-id>/<job-id>
+/factoria add-app apps/<app-id> --id <app-id>
+/factoria <feature> --app <app-id>
+/factoria human-review
+/factoria approve <app-id>/<job-id>
 ```
 
 ## Included agents

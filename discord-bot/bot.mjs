@@ -50,7 +50,7 @@ if (!existsSync(configPath)) {
 const config = JSON.parse(readFileSync(configPath, "utf8"));
 
 const DEFAULT_PROJECT_HINT =
-  "Factoria project. For multi-step work use /factory; you can spawn the factoria agents.";
+  "Factoria project. For multi-step work use /factoria; you can spawn the factoria agents.";
 
 const servicePath = join(homedir(), ".local", "state", "opencode", "service.json");
 if (!existsSync(servicePath)) {
@@ -193,7 +193,7 @@ function slugifyChannel(name) {
   );
 }
 
-// Minimal factory workspace so Clara can run /factory in a brand-new channel.
+// Minimal factory workspace so Clara can run /factoria in a brand-new channel.
 // Only called when the project folder does not exist yet: never writes into an
 // existing repo.
 function scaffoldProject(dir) {
@@ -1149,7 +1149,7 @@ function helpText(profile) {
     "`!notify` → mention notification test (for your phone).",
     "`!id` → guild/channel/user IDs (for configuration).",
   ];
-  lines.push("Commands for this channel: `/factory apps`, `/factory next`, `/factory <feature>`.");
+  lines.push("Commands for this channel: `/factoria apps`, `/factoria next`, `/factoria <feature>`.");
   return lines.join("\n");
 }
 

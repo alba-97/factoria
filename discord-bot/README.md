@@ -55,7 +55,7 @@ Edit `config.json`:
 - `jobs[]`: job-search channels and the agent that handles them.
 - `general[]`: general channels and the agent that handles them.
 - `autoCreate`: creates categories/channels if missing.
-- `registerSlashCommands`: registers `/oc` and `/factory`.
+- `registerSlashCommands`: registers `/oc` and `/factoria`.
 - `mentionReplies`: mentions the owner in every reply.
 - `projectsRoot`: folder where projects live.
 - `autoInitProjects`: initializes new workspaces automatically.
@@ -75,8 +75,8 @@ Or double-click `start-bot.bat`. Keep it running while you use Discord.
 In a project channel:
 
 ```text
-/factory apps
-/factory next --app <app-id>
+/factoria apps
+/factoria next --app <app-id>
 Please review job 007 status
 ```
 

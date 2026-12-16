@@ -21,18 +21,18 @@ node serve.js              # http://localhost:8000/dashboard.html
 Then, from an OpenCode session at this directory:
 
 ```text
-/factory apps
-/factory add-app apps/my-service --id my-service
-/factory <feature> --app my-service
-/factory human-review
-/factory approve <app>/<id>
-/factory rework <app>/<id> <note>
+/factoria apps
+/factoria add-app apps/my-service --id my-service
+/factoria <feature> --app my-service
+/factoria human-review
+/factoria approve <app>/<id>
+/factoria rework <app>/<id> <note>
 ```
 
 ## Rules
 
 - Factory artifacts never go inside `apps/<app>/`.
 - Only the orchestrator writes `factory/board.json`.
-- The skill, agents and `/factory` command live in `~/.config/opencode` and are
+- The skill, agents and `/factoria` command live in `~/.config/opencode` and are
   synced from `C:\Users\Basilio\projects\factoria` with
   `scripts\sync-config.ps1`.

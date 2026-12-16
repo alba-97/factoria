@@ -103,7 +103,7 @@ node factory\audit\audit.mjs --url https://mobilegear-staging.netlify.app
 
 Reads credentials from `factoria\credentials.env`, writes
 `factory/audits/<host>-<timestamp>/` (`report.md`, `findings.json`,
-screenshots) and is read-only. Also available as `/factory audit`.
+screenshots) and is read-only. Also available as `/factoria audit`.
 
 Latest result: 0 critical, 7 high, 4 medium (cookie without `Secure`, axe
 contrast/labels/carousel/selects, CSP/Referrer/clickjacking headers and mobile

@@ -76,10 +76,10 @@ Tests: `<test-command>` — N passing
 
 ## Human notes
 
-- Anything the human should check before `/factory approve <app>/<job-id>`.
+- Anything the human should check before `/factoria approve <app>/<job-id>`.
 ```
 
 On escalation, list the blocking item, which reviewer/round raised it, and the
-concrete next action for `/factory rework <app>/<job-id> <note>`.
+concrete next action for `/factoria rework <app>/<job-id> <note>`.
 
 When done, reply `DECISION APPROVE` or `DECISION ESCALATE` with one reason.

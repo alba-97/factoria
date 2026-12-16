@@ -15,7 +15,7 @@ by name, and small requests that do not belong to a project.
 ## Limits
 
 - Product/app work (features, bugs, reviews) → goes to the project channel and
-  is done by **Clara** with `/factory`. Do not run the factory loop.
+  is done by **Clara** with `/factoria`. Do not run the factory loop.
 - AWS, domains and DNS → `#aws` or `#namecheap`, handled by **Rengoku** (with
   `netlify-dns` and `namecheap` for DNS and domains).
 - If the request is for a specific project, say so and delegate; do not edit app

@@ -3,8 +3,8 @@ description: Run the multi-app software factory (new feature, next backlog item,
 model: opencode-go/deepseek-v4.1-flash
 ---
 
-Load the `factory` skill with the skill tool, then follow it exactly, plus the
-`factory run` extension at the bottom of this command.
+Load the `factoria` skill with the skill tool, then follow it exactly, plus the
+`factoria run` extension at the bottom of this command.
 
 User arguments: $ARGUMENTS
 
@@ -26,9 +26,9 @@ Dispatch:
 
 Do not skip the spec, the four parallel reviews, WAIT FOR ALL, or the approver.
 
-## `factory run` extension (PR-driven intake)
+## `factoria run` extension (PR-driven intake)
 
-`/factory run` turns open PRs labeled `factoria` into factory jobs and implements
+`/factoria run` turns open PRs labeled `factoria` into factory jobs and implements
 them. It is the same loop as a new feature, with the PR body as the request and
 the PR head branch as the feature branch.
 
@@ -57,7 +57,7 @@ the PR head branch as the feature branch.
      jobs the **PR head is the feature branch**: record it as `branch`, plus
      `pr` and `prHead` in the board. Do not create `factory/<id>`. This is the
      one explicit exception to non-negotiable #4; feature code still never lands
-     on the default branch outside `/factory approve`.
+     on the default branch outside `/factoria approve`.
    - Run the normal loop: spec -> builder -> four parallel reviews -> fixes ->
      approver, with the usual two-round limit and WAIT FOR ALL.
 5. At `needs-human`, push the job branch so the PR reflects the implementation.
@@ -67,5 +67,5 @@ the PR head branch as the feature branch.
 6. Report each processed PR with its job key, stage, decision and PR URL, plus
    skipped PRs and the reason.
 
-`/factory approve` merges `job.branch` for these jobs; since that is the PR head,
-a GitHub merge and `/factory approve` are equivalent.
+`/factoria approve` merges `job.branch` for these jobs; since that is the PR head,
+a GitHub merge and `/factoria approve` are equivalent.
