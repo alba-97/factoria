@@ -118,7 +118,7 @@ let guild = null;
 let ownerIds = new Set();
 let channelForHelp = null;
 
-const SLASH_COMMANDS = ["factory"];
+const SLASH_COMMANDS = ["factoria"];
 
 function parseCommand(text) {
   const match = text.match(/^[/!]([a-zA-Z0-9_-]+)(?:\s+([\s\S]*))?$/);
