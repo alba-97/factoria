@@ -1339,6 +1339,8 @@ async function watchSession(channel, record, since) {
   }
 }
 
+const CATCHUP_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
 async function resumeOpenSessions() {
   for (const [channelId, record] of Object.entries(state)) {
     if (!record?.sessionId) continue;
@@ -1351,7 +1353,34 @@ async function resumeOpenSessions() {
       .slice()
       .sort((a, b) => (a.time?.created ?? 0) - (b.time?.created ?? 0));
     const last = messages[messages.length - 1];
-    if (!last || last.type === "idle") continue;
+    if (!last) continue;
+
+    // Catch-up: respuestas que quedaron sin postear porque el bot estaba
+    // caído/reiniciando cuando el turno terminó (la sesión ya está idle y el
+    // watcher anterior no existe más). Solo recupera lo reciente para no
+    // volcar historial viejo al reiniciar.
+    if (record.lastPostedAt && Date.now() - record.lastPostedAt < CATCHUP_MAX_AGE_MS) {
+      const caught = await postCompletedText(
+        channel,
+        record,
+        record.sessionId,
+        record.lastPostedAt + 1,
+      ).catch(() => 0);
+      if (caught > 0) {
+        console.log(`caught up ${caught} unposted message(s) for ${record.sessionId}`);
+      }
+    }
+
+    if (last.type === "idle") {
+      // Puede haber quedado un <background-result> de subagentes sin continuar.
+      followBackground(
+        channel,
+        record,
+        record.sessionId,
+        record.lastPostedAt ?? last.time?.created ?? Date.now(),
+      ).catch(() => {});
+      continue;
+    }
     const since = (record.lastPostedAt ?? last.time?.created ?? Date.now()) + 1;
     console.log(
       `resuming watcher for ${record.sessionId} since ${new Date(since).toISOString()}`,
