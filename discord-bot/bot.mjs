@@ -980,7 +980,9 @@ async function followBackground(channel, record, sessionId, since) {
       if ((record.followEpoch ?? 0) !== epoch) return; // another turn started
       if (record.sessionId !== sessionId) return;
 
-      await postCompletedText(channel, record, sessionId, since);
+      const from =
+        record.lastPostedAt != null ? Math.max(since, record.lastPostedAt + 1) : since;
+      await postCompletedText(channel, record, sessionId, from);
 
       const messages = await sessionMessages(sessionId);
       if (!messages.length) continue;
@@ -1165,10 +1167,22 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
       return;
     }
     const outcome = idle?.outcome ?? pick?.finish ?? "no response";
-    await notifyOwner(
-      channel,
-      `The agent finished without text (${outcome}). Check session \`${sessionId}\` or use \`!status\`.`,
+    const errorAssistant = (messages.data ?? []).find(
+      (m) => m.type === "assistant" && m.finish === "error" && (m.time?.created ?? 0) >= since,
     );
+    const errorDetail =
+      errorAssistant?.error?.message ??
+      idle?.error?.message ??
+      errorAssistant?.error?.type ??
+      null;
+    if (errorDetail) {
+      await notifyOwner(channel, `⚠️ The model failed: ${String(errorDetail).slice(0, 500)}`);
+    } else {
+      await notifyOwner(
+        channel,
+        `The agent finished without text (${outcome}). Check session \`${sessionId}\` or use \`!status\`.`,
+      );
+    }
   } finally {
     typing.stop();
     activeChannels.delete(channel.id);
@@ -1373,12 +1387,14 @@ async function resumeOpenSessions() {
 
     if (last.type === "idle") {
       // Puede haber quedado un <background-result> de subagentes sin continuar.
-      followBackground(
-        channel,
-        record,
-        record.sessionId,
-        record.lastPostedAt ?? last.time?.created ?? Date.now(),
-      ).catch(() => {});
+      // Solo para actividad reciente: evita reprocesar sesiones viejas al arrancar.
+      if (Date.now() - (last.time?.created ?? 0) < CATCHUP_MAX_AGE_MS) {
+        const followSince = Math.max(
+          (record.lastPostedAt ?? last.time?.created ?? Date.now()) + 1,
+          Date.now() - CATCHUP_MAX_AGE_MS,
+        );
+        followBackground(channel, record, record.sessionId, followSince).catch(() => {});
+      }
       continue;
     }
     const since = (record.lastPostedAt ?? last.time?.created ?? Date.now()) + 1;
