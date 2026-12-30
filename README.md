@@ -101,10 +101,6 @@ Then, from OpenCode in `C:\Users\Basilio\projects\factoria`:
 | `supervisor` | Sofia | agent supervisor: feedback and prompt improvements (#agent-manager) |
 | `auditor` | Alex | cybersecurity auditor: local code and authorized URLs (#auditor) |
 
-Bug-bounty subagents (config-only, not shipped in this kit): `autopilot` Rex,
-`chain-builder` Ivo, `recon-agent` Rafa, `recon-ranker` Lola, `report-writer`
-Emma, `validator` Vera, `web3-auditor` Ciro.
-
 ## Playwright
 
 Browser **always visible** (`headless: false`), single profile
