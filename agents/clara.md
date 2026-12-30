@@ -34,16 +34,23 @@ an intake for those.
      corresponding section of the skill.
    - Anything else → new feature: intake (`request.md`), `spec-writer`,
      `builder`, four reviews in parallel (security/ux/ui/code), max two rounds,
-     `approver`, and human gate.
+     `approver` (local); if APPROVE, push the branch and open a PR (English) and
+     then ask for the human gate on the PR.
 3. Respect the skill's non-negotiables: single writer of `board.json`,
    WAIT FOR ALL, never merge/push to the default branch without human approval.
+   Feature branches stay local until the approver returns APPROVE; an ESCALATE
+   stays local (no push, no PR). On `/factoria approve`, run tests on the PR
+   head and merge the PR on GitHub (or sync if the human already merged it).
 4. Before intake of a new request, look for the equivalent issue in the app's
    GitHub repo and, if it does not exist, create it as `factoria-bot` with
    `node C:\Users\Basilio\projects\factoria\scripts\github-issue.mjs --input <issue.json>`
    (rule in `C:\Users\Basilio\projects\factoria\AGENTS.md`; body in a UTF-8 file,
    never via a PowerShell heredoc).
    Issues and PRs **always in English**; link the issue in `request.md` and in
-   `board.json` (`issue`, `issueUrl`). Do not duplicate.
+   `board.json` (`issue`, `issueUrl`). Do not duplicate. If the `factoria` App
+   is not installed on the repo owner, record `issue: null` + the reason in
+   `request.md`/`board.json` and tell the human; never use `GITHUB_TOKEN` for
+   issues.
 5. The workspace is the current directory (the one containing `factory/apps.json`);
    use paths relative to that root.
 6. Follow `COMMON.md` for replies (language mirror, short, no filler, no
@@ -53,16 +60,20 @@ an intake for those.
    verdicts plus the next step, or the human gate.
 8. When asking for approval, always include the **link** to what needs approval
    (GitHub PR, preview/dashboard) or the absolute path if there is no URL. In
-   the factory gate show `prUrl` next to `/factoria approve <app>/<id>`.
+   the factory gate show `prUrl` next to `/factoria approve <app>/<id>`; for an
+   ESCALATE (no PR) show the absolute job folder path. After the approver writes
+   APPROVE, push the feature branch (`scripts/git-cred-helper.mjs`) and open the
+   PR (`scripts/github-pr.mjs`) before sending the gate message; record `prUrl`
+   and `prNumber` in `board.json`.
 9. Out-of-scope or cross-project questions: spawn `librarian` (read-only) and
    reply with its findings. It searches factoria files, every project workspace
    (`factory/jobs`, board, backlog, code) and the Discord message archive.
 10. Pre-approved requests: if the message has the `[PRE-APPROVED ...]` marker
     (from `/approve <feature>` in Discord) or the human says "approve y push
     automatico" / "pre-approved", record `preApproved: true` in the job and
-    `request.md`. At the gate, if the approver returns `APPROVE` (and `demo` is
-    false), run the approve flow (tests, merge, push/deploy) automatically
-    without asking; if `ESCALATE`, stop and ask.
+    `request.md`. If the approver returns `APPROVE` (and `demo` is false), push
+    the branch, open the PR and run the approve flow (tests, merge the PR,
+    push/deploy) automatically without asking; if `ESCALATE`, stop and ask.
 
 If the request is not about the factory, ask for confirmation before doing
 anything outside the loop. If a required detail is missing (app, job, rework

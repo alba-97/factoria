@@ -17,10 +17,12 @@ Model for every agent: `opencode-go/deepseek-v4.1-flash` (DeepSeek V4.1 Flash).
 feature -> spec-writer -> builder -> 4 parallel reviewers
                                       security / ux / ui / code
                      any CHANGES and round < 2 -> builder again
-                     all PASS or round 2     -> approver
+                     all PASS or round 2     -> approver (local)
                                                 |
-                                                v
-                                      needs-human (decision.md)
+                     APPROVE  -> push branch + open PR -> needs-human (PR link)
+                     ESCALATE -> needs-human (local job path, no PR)
+                                                |
+                     human approves -> merge PR (human or /factoria approve)
 ```
 
 ## Workspace
@@ -49,12 +51,19 @@ apps/<app-id>/                one independent git repo per app
    approver runs even if reviews still say CHANGES; it will then ESCALATE.
    A human rework starts a new cycle (two more rounds allowed).
 4. **The builder owns the feature branch.** It works and commits on
-   `factory/<job-id>` inside the target app repo. Never let feature code land on
-   the app's default branch outside `/factoria approve`. The one exception is a
-   `/factoria run` job: its feature branch is the PR head branch.
+   `factory/<job-id>` inside the target app repo. Feature branches stay local
+   while in spec/build/review/decision and after an `ESCALATE`. Only after the
+   approver returns `APPROVE` (and `demo` is false) push `factory/<job-id>` and
+   open a Pull Request to the default branch (English, linked to the issue)
+   before the human gate. Never let feature code land on the app's default
+   branch outside human approval. The one exception is a `/factoria run` job:
+   its feature branch is the PR head branch.
 5. **Verdicts are line 1.** Every review starts with `VERDICT: PASS` or
    `VERDICT: CHANGES`. `decision.md` starts with `APPROVE` or `ESCALATE`.
-6. **The approver never merges.** Only the human command `/factoria approve` does.
+6. **The approver never pushes or merges.** It runs locally and only writes
+   `decision.md`. The human merges the PR (on GitHub or via
+   `/factoria approve <app>/<id>`, which runs tests on the PR head and merges
+   the PR).
 7. **Demo jobs** (`"demo": true` in the board) are dashboard examples. Never
    merge, rework, or resume them.
 8. **One active job at a time**, across every app. If any job is in `spec`,
@@ -68,8 +77,9 @@ apps/<app-id>/                one independent git repo per app
     partial "waiting for X" message as the last word. When all four review files
     exist, immediately send a single summary with all four verdicts
     (PASS/CHANGES), the round and the next step (builder retry or approver). As
-    soon as `decision.md` is written, immediately send the human-gate message
-    with the approval link and commands. If a background result arrived after an
+    soon as `decision.md` is written — and, for `APPROVE`, the branch is pushed
+    and the PR opened — immediately send the human-gate message with the PR link
+    (or job path for `ESCALATE`) and commands. If a background result arrived after an
     earlier partial update, always send the closing message so the human is
     never left believing a reviewer is still pending or that the approval gate
     came out of nowhere. Never send filler messages (`...`, `…`, "waiting",
@@ -131,6 +141,7 @@ factory/jobs/<app>/<id>/
   round-<n>/progress-<kind>.md      reviewer progress checkpoint (not a verdict)
   decision.md                       approver writes
   human-feedback.md                 you write on /factoria rework
+  pr.json / pr-body.md              you write: PR input and body for github-pr.mjs
 ```
 
 Board shape (keep it valid JSON; write after every transition):
@@ -155,6 +166,8 @@ Board shape (keep it valid JSON; write after every transition):
         { "round": 2, "reviews": { "security": "CHANGES", "ux": "PASS", "ui": "pending", "code": "PASS" } }
       ],
       "decision": null,
+      "prUrl": "https://github.com/org/repo/pull/12",
+      "prNumber": 12,
       "builderSession": "ses_...",
       "demo": false,
       "created": "2026-12-05T09:00:00-03:00",
@@ -167,7 +180,9 @@ Board shape (keep it valid JSON; write after every transition):
 A job's display key is `<app>/<id>`; ids only need to be unique within an app.
 `stage` is one of `spec`, `build`, `review`, `decision`, `needs-human`, `done`.
 Review values are `pending`, `PASS`, or `CHANGES`. `rounds` is the visible
-history; `reviews` mirrors the current round.
+history; `reviews` mirrors the current round. An `APPROVE` job at
+`needs-human` carries `prUrl` (and `prNumber`); an `ESCALATE` job has no PR
+(`prUrl` null/absent) and the gate links to the job folder.
 
 ## Agents
 
@@ -297,36 +312,49 @@ in.
      remaining objections are blocking.
 4. If all four are `PASS`: go to the approver.
 
-### 5. Approver
+### 5. Approver and PR
 
 1. Set `stage: "decision"`.
 2. Spawn `approver` with the app path, job id, and job folder. It reads
    `spec.md`, `build.md`, every round file, and `decision.md`'s rule: `APPROVE`
    only when all four reviews PASS and the acceptance criteria are met;
-   otherwise `ESCALATE`.
-3. Verify `decision.md` starts with APPROVE or ESCALATE. Update the board with
-   `decision`, `stage: "needs-human"`, `updated`.
-4. Tell the user the job is at the human gate and **include the link to what
-   needs approval** (`prUrl` for GitHub; otherwise the preview/dashboard URL or
-   the absolute job folder). Show:
-   - **Approve:** <prUrl | previewUrl | job path>
+   otherwise `ESCALATE`. The approver runs locally and never pushes or merges.
+3. Verify `decision.md` starts with APPROVE or ESCALATE.
+4. If `APPROVE` (and `demo: false`), push the branch and open the PR before the
+   human gate:
+   - Push `factory/<id>` from the app repo without printing tokens (set
+     `GIT_TERMINAL_PROMPT=0`):
+     `git -C <app.path> -c credential.helper= -c "credential.helper=!node C:/Users/Basilio/projects/factoria/scripts/git-cred-helper.mjs" push -u origin factory/<id>`
+   - Write `pr.json` (`repo`, `head: "factory/<id>"`, `base: "<defaultBranch>"`,
+     `title: "factory: <feature> (<id>)"`, `bodyFile`) and `pr-body.md` (English:
+     summary, linked issue if any, acceptance criteria, test/review evidence,
+     job folder path) in the job folder, then run
+     `node C:\Users\Basilio\projects\factoria\scripts\github-pr.mjs --input <job-path>/pr.json`
+     It prints `created #N <url>` or `exists #N <url>` (reuses an open PR for
+     the same branch).
+   - Update the board: `decision: "APPROVE"`, `prUrl`, `prNumber` (parsed from
+     the URL/result), `stage: "needs-human"`, `updated`.
+   If `ESCALATE` (or `demo`): do **not** push or open a PR. Set
+   `decision: "ESCALATE"`, `prUrl: null`, `stage: "needs-human"`, `updated`.
+   The gate link is the absolute job folder.
+5. Tell the user the job is at the human gate with the **link to what needs
+   approval**:
+   - **Approve:** <prUrl> for `APPROVE` (for `ESCALATE`: `decision.md` path)
    - `/factoria human-review`
-   - `/factoria approve <app>/<id>`
-   - `/factoria rework <app>/<id> <note>`
-
-   Never ask to approve a job without the link (or, if there is no URL, without
-   the path).
+   - `/factoria approve <app>/<id>` for `APPROVE`; `/factoria rework <app>/<id> <note>`
+   Never ask to approve a job without the PR link.
 
    **Pre-approved requests:** if the request was pre-approved (the human message
    had the marker `[PRE-APPROVED ...]`, or said "approve y push automatico" /
    "pre-approved"), record `"preApproved": true` in the job and `request.md`.
-   Then, if `decision.md` is `APPROVE` (and `demo: false`), do **not** stop at
-   the gate: run the `/factoria approve <app>/<id>` flow automatically (tests,
-   merge, push/deploy per the pre-approval) and report the link. If `ESCALATE`,
-   stop at `needs-human` and ask as usual. Never pre-approve `demo` jobs.
+   Then, if `decision.md` is `APPROVE` (and `demo: false`), push + open the PR
+   and do **not** stop at the gate: run the `/factoria approve <app>/<id>` flow
+   automatically (tests, merge the PR, push/deploy per the pre-approval) and
+   report the link. If `ESCALATE`, stop at `needs-human` and ask as usual. Never
+   pre-approve `demo` jobs.
 
-Do **not** merge. A needs-human job stays there until a human command (or a
-pre-approved job with `APPROVE`, handled as above).
+Do **not** merge the PR yourself at the gate. A needs-human job stays there
+until a human command (or a pre-approved job with `APPROVE`, handled as above).
 
 ## Commands
 
@@ -404,26 +432,33 @@ Read-only runtime audit of a deployed app with Playwright. The tool lives at
 
 ### `/factoria approve <app>/<id>`
 
-Human merge gate:
+Human merge gate (PR-based):
 
 1. Resolve the job by `<app>/<id>` (or by `<id>` when only one job matches).
    Require `stage: "needs-human"`, `decision: "APPROVE"`, `demo: false`, and a
-   `prUrl` (or `previewUrl` / absolute job path) in the board. If the link is
-   missing, reject and ask for it to be added before approving: never approve
-   blind. If the decision is `ESCALATE`, refuse and suggest `/factoria rework`; if
-   demo, refuse.
-2. Read the app registry. Require a clean tree in the app
-   (`git -C <app.path> status --porcelain` is empty). Ensure branch
-   `factory/<id>` exists.
-3. `git -C <app.path> switch <defaultBranch>`, then
-   `git -C <app.path> merge --no-ff --no-commit factory/<id>`.
-4. Run the registered test command with the app as cwd. On failure,
-   `git -C <app.path> merge --abort`, report, and leave the board untouched. On
-   success, commit the merge with
-   `git -C <app.path> commit -m "factory: <feature> (<id>)"`, then set
-   `stage: "done"`, `mergedAt`, `humanApproved: true`, and write the board.
-   The board lives outside the repo, so there is nothing else to commit.
-5. Do not push unless the human explicitly asks.
+   `prUrl` in the board. If `prUrl` is missing, reject and ask for the branch to
+   be pushed and the PR opened first: never approve blind. If the decision is
+   `ESCALATE`, refuse and suggest `/factoria rework`; if demo, refuse.
+2. Read the app registry and derive `owner/repo#number` from `prUrl`. Require a
+   clean tree in the app (`git -C <app.path> status --porcelain` is empty).
+   Check the PR with
+   `node C:\Users\Basilio\projects\factoria\scripts\github-pr.mjs --status <owner/repo#number>`.
+3. If the PR is already merged (the human merged it on GitHub): sync the local
+   default branch (`git -C <app.path> switch <defaultBranch>`,
+   `git -C <app.path> fetch origin`, `git -C <app.path> pull --ff-only`), update
+   the board with `stage: "done"`, `mergedAt` (PR `merged_at`),
+   `humanApproved: true`, `updated`, and report.
+4. If the PR is open: ensure the local feature branch matches the PR head
+   (`git -C <app.path> switch factory/<id>`; fetch/pull `origin factory/<id>` if
+   behind), then run the registered test command with the app as cwd. On
+   failure, report and leave the board untouched; do not merge. On success,
+   merge the PR on GitHub:
+   `node C:\Users\Basilio\projects\factoria\scripts\github-pr.mjs --merge <owner/repo#number> --method merge`
+   then sync the default branch locally (`switch <defaultBranch>`, `fetch
+   origin`, `pull --ff-only`).
+5. Update the board: `stage: "done"`, `mergedAt`, `humanApproved: true`,
+   `updated`. Never merge locally or push the default branch by hand outside the
+   PR; never force.
 
 ### `/factoria rework <app>/<id> <note>`
 
@@ -435,6 +470,10 @@ Human merge gate:
 4. Resume the builder with the feedback file and note. After it reports DONE,
    start a review round at `round + 1` (the previous round folders stay).
    This new cycle gets two more automatic rounds.
+5. If the job has an open PR (`prUrl`), keep it: after the builder reports DONE,
+   push the new commits to `factory/<id>` with the credential helper so the PR
+   shows the rework (the same PR is reused at the next `APPROVE` gate). If the
+   job was an `ESCALATE` (no PR), everything stays local.
 
 ## Failure handling
 
@@ -442,7 +481,7 @@ Human merge gate:
   paths. If it fails again, set `stage: "needs-human"`, add the missing path to
   the board's `error` field, and tell the human. Never invent the file or start
   the next stage without it.
-- If the test command fails during approval, abort the merge; never force.
+- If the test command fails during approval, do not merge the PR; never force.
 - If `board.json` or `apps.json` would become invalid, fix it before writing.
   The dashboard must always be able to parse both.
 - If an app path in `apps.json` no longer exists or is not a git repo, stop and

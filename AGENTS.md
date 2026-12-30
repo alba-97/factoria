@@ -43,6 +43,33 @@ comments and descriptions), regardless of the language of the request or chat.
 4. A request without an app repo (local infra, bot, credentials) does not create
    a GitHub issue: note it in the workspace backlog or in the corresponding job.
 5. Never paste credentials or `.env`/`credentials.env` values in an issue.
+6. If `github-issue.mjs` fails because the `factoria` GitHub App is not installed
+   on the repo owner (e.g. `No installation found for <owner>/<repo>`), record
+   `issue: null` and the reason in `request.md`/`board.json` and tell the human;
+   never fall back to `GITHUB_TOKEN` for issues.
+
+## Pull Requests (factory flow)
+
+Every factory job that reaches the approver with `APPROVE` (and `demo: false`)
+follows: **issue -> branch `factory/<id>` -> local spec/build/reviews/approver
+-> push branch + open PR -> human gate on the PR -> merge on human approval**.
+
+- `ESCALATE` stays local: do not push, do not open a PR; the human gate links to
+  the job folder for `/factoria rework`.
+- Push the feature branch with the credential helper (set
+  `GIT_TERMINAL_PROMPT=0`, never print tokens):
+  `git -C apps/<app> -c credential.helper= -c "credential.helper=!node C:/Users/Basilio/projects/factoria/scripts/git-cred-helper.mjs" push -u origin factory/<id>`
+- Open, inspect and merge PRs with `scripts/github-pr.mjs` (uses `GITHUB_TOKEN`
+  from `credentials.env`; `--input <pr.json>`, `--status <owner/repo#n>`,
+  `--merge <owner/repo#n> [--method merge|squash|rebase]`). Titles/bodies in
+  English, link the issue, and record `prUrl`/`prNumber` in `board.json`.
+- Never merge or push to the default branch without human approval. The human
+  can merge the PR on GitHub or run `/factoria approve <app>/<id>` (Clara runs
+  the test command on the PR head and merges the PR via GitHub, then syncs the
+  local default branch).
+- Rework keeps and updates the same PR if one is open. `preApproved` jobs push
+  + open the PR and then run the approve flow (tests + merge PR) automatically
+  when the approver returns `APPROVE`.
 
 ## Loading in PowerShell
 
