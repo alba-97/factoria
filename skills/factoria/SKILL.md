@@ -228,6 +228,11 @@ artifact. Never wait indefinitely:
   explicit time-box and checkpoint-first).
 - If the original session recovers and writes the file, cancel the replacement
   to avoid double writing the same review file.
+- **Known hang:** the `read` tool hangs on `apps/ui/jest.env.js` (82 bytes).
+  Never read that file with `read`; its content is
+  `module.exports = { API_URL: "http://localhost:8000/api", NODE_ENV: "test" };`
+  (read it via shell if needed). If a subagent is stuck there, interrupt and
+  respawn it telling it to skip that file.
 - Reviewers write a short checkpoint `round-<n>/progress-<kind>.md` (plan, areas
   reviewed, remaining, preliminary blockers) before/while reviewing; builders
   update `progress-build.md` if a build runs >10 minutes. Checkpoints are

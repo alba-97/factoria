@@ -204,3 +204,8 @@ Aplica a todos los proyectos que usan factoria.
   `review-<kind>.md` / `decision.md`.
 - Clara reporta avance al humano cuando lo pida o cuando cambie un checkpoint;
   no espera al final para avisar de un cuelgue.
+- **Cuelgue conocido:** `read` sobre `apps/ui/jest.env.js` (82 bytes) cuelga la
+  tool en subagentes (pasó 3 veces). No leerlo con `read`; su contenido es
+  `module.exports = { API_URL: "http://localhost:8000/api", NODE_ENV: "test" };`
+  (si hace falta, leerlo por shell). Si un subagente queda colgado ahí,
+  interrumpir y relanzarlo sin volver a intentar esa lectura.
