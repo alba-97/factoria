@@ -343,7 +343,9 @@ in.
      the tree clean (`git status --porcelain` empty). If it fails, do **not**
      push or open the PR: set `stage: "needs-human"`, add `error` with the
      failure summary to the job/board, set `updated`, and tell the human. Never
-     print tokens from its environment.
+     print tokens from its environment. The APK update is **part of every `ui`
+     feature** (its commit rides in that feature's own branch/PR), never a
+     separate APK job or separate PR.
    - Push `factory/<id>` from the app repo without printing tokens (set
      `GIT_TERMINAL_PROMPT=0`):
      `git -C <app.path> -c credential.helper= -c "credential.helper=!node C:/Users/Basilio/projects/factoria/scripts/git-cred-helper.mjs" push -u origin factory/<id>`
