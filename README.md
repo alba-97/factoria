@@ -88,18 +88,22 @@ Then, from OpenCode in `C:\Users\Basilio\projects\factoria`:
 | `factory` | Clara | factory interface (primary) |
 | `general` | Dan | general assistant (primary) |
 | `aws` | Rengoku | AWS administration (primary) |
-| `netlify-dns` | — (subagent) | Netlify DNS (API with Playwright fallback) |
+| `netlify-dns` | Dante | Netlify DNS (API with Playwright fallback) |
 | `namecheap` | Nico | Namecheap domains and DNS via Playwright |
-| `spec-writer` | — (subagent) | testable spec |
-| `builder` | — (subagent) | implementation on the feature branch |
-| `security-reviewer` | — (subagent) | security review |
-| `ux-reviewer` | — (subagent) | UX review |
-| `ui-reviewer` | — (subagent) | UI review |
-| `code-reviewer` | — (subagent) | code and conventions review |
-| `approver` | — (subagent) | APPROVE/ESCALATE decision; never merges |
-| `librarian` | — (subagent) | read-only research: factoria files, project workspaces, Discord archive |
+| `spec-writer` | Lucas | testable spec |
+| `builder` | Mateo | implementation on the feature branch |
+| `security-reviewer` | Bruno | security review |
+| `ux-reviewer` | Valentina | UX review |
+| `ui-reviewer` | Camila | UI review |
+| `code-reviewer` | Tomas | code and conventions review |
+| `approver` | Martin | APPROVE/ESCALATE decision; never merges |
+| `librarian` | Lia | read-only research: factoria files, project workspaces, Discord archive |
 | `supervisor` | Sofia | agent supervisor: feedback and prompt improvements (#agent-manager) |
 | `auditor` | Alex | cybersecurity auditor: local code and authorized URLs (#auditor) |
+
+Bug-bounty subagents (config-only, not shipped in this kit): `autopilot` Rex,
+`chain-builder` Ivo, `recon-agent` Rafa, `recon-ranker` Lola, `report-writer`
+Emma, `validator` Vera, `web3-auditor` Ciro.
 
 ## Playwright
 

@@ -530,6 +530,22 @@ const agentIdentities = {
   namecheap: { name: "Nico", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Nico&size=128" },
   supervisor: { name: "Sofia", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Sofia&size=128" },
   auditor: { name: "Alex", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Alex&size=128" },
+  "spec-writer": { name: "Lucas", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Lucas&size=128" },
+  builder: { name: "Mateo", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Mateo&size=128" },
+  "security-reviewer": { name: "Bruno", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Bruno&size=128" },
+  "ux-reviewer": { name: "Valentina", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Valentina&size=128" },
+  "ui-reviewer": { name: "Camila", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Camila&size=128" },
+  "code-reviewer": { name: "Tomas", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Tomas&size=128" },
+  approver: { name: "Martin", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Martin&size=128" },
+  librarian: { name: "Lia", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Lia&size=128" },
+  "netlify-dns": { name: "Dante", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Dante&size=128" },
+  autopilot: { name: "Rex", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Rex&size=128" },
+  "chain-builder": { name: "Ivo", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Ivo&size=128" },
+  "recon-agent": { name: "Rafa", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Rafa&size=128" },
+  "recon-ranker": { name: "Lola", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Lola&size=128" },
+  "report-writer": { name: "Emma", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Emma&size=128" },
+  validator: { name: "Vera", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Vera&size=128" },
+  "web3-auditor": { name: "Ciro", avatar: "https://api.dicebear.com/9.x/bottts/png?seed=Ciro&size=128" },
 };
 const WEBHOOK_NAME = "Factoria Bridge";
 const agentWebhooks = new Map();
