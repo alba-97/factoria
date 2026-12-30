@@ -56,6 +56,12 @@ follows: **issue -> branch `factory/<id>` -> local spec/build/reviews/approver
 
 - `ESCALATE` stays local: do not push, do not open a PR; the human gate links to
   the job folder for `/factoria rework`.
+- Before pushing the feature branch / opening or updating the PR (after
+  approver APPROVE), run the app's `prePushCommand` from `factory/apps.json` on
+  the approved branch (for `ui`: `npm run apk:update` — EAS APK build, replace
+  `landing/public/apk/the-event-network.apk`, commit). It must commit its
+  outputs and leave a clean tree. If it fails, do not push or open/update the
+  PR; report the error to the human.
 - Push the feature branch with the credential helper (set
   `GIT_TERMINAL_PROMPT=0`, never print tokens):
   `git -C apps/<app> -c credential.helper= -c "credential.helper=!node C:/Users/Basilio/projects/factoria/scripts/git-cred-helper.mjs" push -u origin factory/<id>`

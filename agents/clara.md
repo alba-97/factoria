@@ -62,9 +62,13 @@ an intake for those.
    (GitHub PR, preview/dashboard) or the absolute path if there is no URL. In
    the factory gate show `prUrl` next to `/factoria approve <app>/<id>`; for an
    ESCALATE (no PR) show the absolute job folder path. After the approver writes
-   APPROVE, push the feature branch (`scripts/git-cred-helper.mjs`) and open the
-   PR (`scripts/github-pr.mjs`) before sending the gate message; record `prUrl`
-   and `prNumber` in `board.json`.
+   APPROVE, run the app's `prePushCommand` from `factory/apps.json` on the
+   approved branch if configured (for `ui`: `npm run apk:update`, which builds
+   the APK, replaces the downloadable APK and commits it), then push the feature
+   branch (`scripts/git-cred-helper.mjs`) and open the PR
+   (`scripts/github-pr.mjs`) before sending the gate message; record `prUrl`
+   and `prNumber` in `board.json`. If `prePushCommand` fails, do not push/open
+   the PR; record `error` and tell the human.
 9. Out-of-scope or cross-project questions: spawn `librarian` (read-only) and
    reply with its findings. It searches factoria files, every project workspace
    (`factory/jobs`, board, backlog, code) and the Discord message archive.

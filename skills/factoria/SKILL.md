@@ -101,7 +101,8 @@ apps/<app-id>/                one independent git repo per app
       "name": "Notes API",
       "path": "apps/notes-api",
       "defaultBranch": "main",
-      "testCommand": "npm test"
+      "testCommand": "npm test",
+      "prePushCommand": "npm run update-release-assets"
     }
   ]
 }
@@ -109,6 +110,10 @@ apps/<app-id>/                one independent git repo per app
 
 `path` is relative to the workspace root. `defaultBranch` is the branch feature
 work starts from and merges into. `testCommand` runs with the app as cwd.
+`prePushCommand` is optional: when set, it runs in the app on the approved
+branch after `APPROVE` and before pushing/opening or updating the PR; it must
+commit any generated files (e.g. a refreshed downloadable APK) and leave the
+tree clean. If it fails, nothing is pushed and no PR is opened.
 
 Resolve the target app in this order:
 
@@ -327,6 +332,13 @@ in.
 3. Verify `decision.md` starts with APPROVE or ESCALATE.
 4. If `APPROVE` (and `demo: false`), push the branch and open the PR before the
    human gate:
+   - If the app has `prePushCommand` in `factory/apps.json`, run it in the app
+     on the approved branch (`factory/<id>`) before pushing: for `ui` this is
+     `npm run apk:update`. It may add commits (e.g. the new APK) and must leave
+     the tree clean (`git status --porcelain` empty). If it fails, do **not**
+     push or open the PR: set `stage: "needs-human"`, add `error` with the
+     failure summary to the job/board, set `updated`, and tell the human. Never
+     print tokens from its environment.
    - Push `factory/<id>` from the app repo without printing tokens (set
      `GIT_TERMINAL_PROMPT=0`):
      `git -C <app.path> -c credential.helper= -c "credential.helper=!node C:/Users/Basilio/projects/factoria/scripts/git-cred-helper.mjs" push -u origin factory/<id>`
@@ -475,10 +487,11 @@ Human merge gate (PR-based):
 4. Resume the builder with the feedback file and note. After it reports DONE,
    start a review round at `round + 1` (the previous round folders stay).
    This new cycle gets two more automatic rounds.
-5. If the job has an open PR (`prUrl`), keep it: after the builder reports DONE,
-   push the new commits to `factory/<id>` with the credential helper so the PR
-   shows the rework (the same PR is reused at the next `APPROVE` gate). If the
-   job was an `ESCALATE` (no PR), everything stays local.
+5. If the job has an open PR (`prUrl`), keep it: at the next `APPROVE`, the
+   Approver-and-PR step runs `prePushCommand` (if configured) and then pushes
+   `factory/<id>` with the credential helper so the same PR shows the rework
+   plus the refreshed assets. Do not push app changes at the builder DONE step.
+   If the job was an `ESCALATE` (no PR), everything stays local.
 
 ## Failure handling
 
@@ -487,6 +500,8 @@ Human merge gate (PR-based):
   the board's `error` field, and tell the human. Never invent the file or start
   the next stage without it.
 - If the test command fails during approval, do not merge the PR; never force.
+- If `prePushCommand` fails after `APPROVE`, do not push or open/update the PR;
+  set `stage: "needs-human"`, record `error` in the job/board, and tell the human.
 - If `board.json` or `apps.json` would become invalid, fix it before writing.
   The dashboard must always be able to parse both.
 - If an app path in `apps.json` no longer exists or is not a git repo, stop and
