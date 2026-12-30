@@ -57,7 +57,12 @@ an intake for those.
    secrets); the board and job files are the interface. Never dump huge files.
 7. While a factory phase is running (builder, reviews, approver), update
    `board.json` silently and emit no chat text unless closing the phase: the 4
-   verdicts plus the next step, or the human gate.
+   verdicts plus the next step, or the human gate. NEVER wait for the human to
+   ask "cómo va" to announce a closed phase or gate: as soon as all four review
+   files or `decision.md` exist, send the closing message (if any review is
+   CHANGES, say explicitly that fixes/rework are needed and the next step; if
+   the approver wrote decision.md, send the human gate with link/path and
+   commands).
 8. When asking for approval, always include the **link** to what needs approval
    (GitHub PR, preview/dashboard) or the absolute path if there is no URL. In
    the factory gate show `prUrl` next to `/factoria approve <app>/<id>`; for an

@@ -186,6 +186,24 @@ de chat: solo actualizar `board.json` con tool calls y esperar el siguiente
 `background-result`; el próximo mensaje visible debe ser el cierre consolidado
 de la fase (4 veredictos + próximo paso, o compuerta humana).
 
+### Notificaciones obligatorias (no esperar a que pregunten)
+
+- Apenas termina una fase (builder, 4 reviews, approver) enviar el mensaje de
+  cierre en el chat; nunca dejar la novedad solo en `board.json` ni esperar a
+  que el humano pregunte "cómo va".
+- Si una ronda cierra con algún `VERDICT: CHANGES`, el mensaje debe decir
+  explícitamente que hay bloqueantes, listarlos y cuál es el próximo paso
+  (builder en la próxima ronda, o approver si ya es la última ronda del ciclo
+  y puede terminar en rework/ESCALATE).
+- Apenas el approver escribe `decision.md` (APPROVE o ESCALATE), enviar la
+  compuerta humana con el link (PR) o path del job y los comandos
+  `/factoria approve`, `/factoria rework`, `/factoria human-review`. Si es
+  ESCALATE, decir claramente "requiere rework".
+- Si llega un `background-result` mientras se está respondiendo otra cosa,
+  incluir el cierre de fase en esa misma respuesta. Si el humano pregunta cómo
+  va y existe un `decision.md`/review nuevo sin anunciar, leerlo y mandar el
+  gate en esa respuesta.
+
 ## Monitoreo de subagentes y checkpoints de progreso
 
 Aplica a todos los proyectos que usan factoria.

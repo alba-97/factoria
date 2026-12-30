@@ -86,7 +86,12 @@ apps/<app-id>/                one independent git repo per app
     "reviewing") with no new information: when there is nothing useful to tell
     the human, emit no chat text, only update `board.json` and wait for the
     next `background-result`. The next visible message must be the consolidated
-    phase close (4 verdicts + next step, or the human gate).
+    phase close (4 verdicts + next step, or the human gate). Never wait for the
+    human to ask "how is it going" before announcing a closed phase or gate: if
+    new review files or `decision.md` exist, read them and send the
+    closing/gate message in that reply. When a round closes with any `CHANGES`,
+    state explicitly that fixes/rework are needed and whether the next step is
+    the builder or the approver.
 
 ## Apps
 
