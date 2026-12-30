@@ -152,3 +152,28 @@ hay novedades para el humano. Si no hay nada útil que decir, no emitir texto
 de chat: solo actualizar `board.json` con tool calls y esperar el siguiente
 `background-result`; el próximo mensaje visible debe ser el cierre consolidado
 de la fase (4 veredictos + próximo paso, o compuerta humana).
+
+## Monitoreo de subagentes y checkpoints de progreso
+
+Aplica a todos los proyectos que usan factoria.
+
+- Los subagentes pueden quedar colgados en una tool call (por ejemplo un
+  `read`) sin escribir su archivo ni responder. No esperar indefinidamente: si
+  un subagente lleva >10 min sin mensajes nuevos o sin escribir su artefacto,
+  revisar su sesión en `C:\Users\Basilio\.local\share\opencode\opencode.db`
+  (read-only: `session_v2`, `session_message`, `session_part`) o correr
+  `node C:\Users\Basilio\projects\factoria\scripts\stuck-sessions.mjs`.
+  Buscar un `session_part` de tool en estado `running` que no avance.
+- Si está colgado: `tools.opencode.session.interrupt` sobre esa sesión y
+  re-promptear con time-box ("escribí ahora lo que tengas; no leas más"). Si
+  sigue sin responder, cancelar y relanzar un revisor acotado (archivos
+  críticos, time-box explícito y checkpoint primero).
+- Si la sesión original se destraba y escribe el archivo, cancelar el reemplazo
+  para evitar doble escritura del mismo review.
+- **Checkpoints:** los revisores escriben `round-<n>/progress-<kind>.md` (plan,
+  áreas revisadas, qué falta, bloqueantes preliminares) antes/mientras
+  revisan; el builder actualiza `progress-build.md` si tarda >10 min. Son
+  progreso, no veredictos: el veredicto sigue siendo la línea 1 de
+  `review-<kind>.md` / `decision.md`.
+- Clara reporta avance al humano cuando lo pida o cuando cambie un checkpoint;
+  no espera al final para avisar de un cuelgue.

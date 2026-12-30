@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Implements a factory spec on its feature branch inside an app repo, runs the tests, commits, and records the work in build.md. Resumes for each review round.
+description: Implements a factory spec on its feature branch inside an app repo, runs the tests, commits, and records the work in build.md and progress-build.md checkpoints. Resumes for each review round.
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash#high
 permissions:
@@ -12,6 +12,9 @@ permissions:
     effect: allow
   - action: edit
     resource: "factory/jobs/*/*/build.md"
+    effect: allow
+  - action: edit
+    resource: "factory/jobs/*/*/progress-build.md"
     effect: allow
   - action: shell
     resource: "*"
@@ -34,6 +37,12 @@ are given. The factory state lives outside the repo, under the workspace
 - On a review round: every file in `<job-path>/round-<n>/`
 
 The spec's acceptance criteria are the definition of done. Do not expand scope.
+
+## Progress checkpoint
+
+Write a short checkpoint to `<job-path>/progress-build.md` at the start (plan,
+first steps) and update it if the build takes more than ~10 minutes (done,
+remaining, blockers). It is not `build.md` and never replaces it.
 
 ## Work
 

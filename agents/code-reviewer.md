@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Reviews a factory job for correctness, tests, conventions, and spec coverage, and writes only round-<n>/review-code.md.
+description: Reviews a factory job for correctness, tests, conventions, and spec coverage, and writes only round-<n>/review-code.md and progress-code.md checkpoints.
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash#high
 permissions:
@@ -9,6 +9,9 @@ permissions:
     effect: deny
   - action: edit
     resource: "factory/jobs/*/*/round-*/review-code.md"
+    effect: allow
+  - action: edit
+    resource: "factory/jobs/*/*/round-*/progress-code.md"
     effect: allow
   - action: shell
     resource: "*"
@@ -71,7 +74,15 @@ environment allows it (e.g. `npm --prefix <app-path> run lint`,
 `npm --prefix <app-path> test`); record the result. Never run scripts that write
 files, install packages or commit (`format`, `lint --fix`, `git commit`).
 
-## Write exactly one file
+## Progress checkpoint
+
+Before deep-diving, write a short checkpoint to
+`<job-path>/round-<n>/progress-code.md` with your plan and files to inspect. If
+the review takes more than a few minutes, update it with areas covered, what
+remains, and preliminary blockers. It is not the verdict; the final verdict
+lives only in `review-code.md`.
+
+## Write the review file
 
 `<job-path>/round-<n>/review-code.md`
 
@@ -102,5 +113,5 @@ Tests: `<test-command>` — N passing
 ```
 
 Only block on defects, unmet acceptance criteria, or missing tests for changed
-behavior. Do not modify code, app files, or any other factory file. Reply
-`DONE review-code.md`.
+behavior. Do not modify code, app files, or any other factory file except your
+review and progress checkpoints. Reply `DONE review-code.md`.

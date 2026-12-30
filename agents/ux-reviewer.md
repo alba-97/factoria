@@ -1,6 +1,6 @@
 ---
 name: ux-reviewer
-description: Reviews a factory job's user and developer experience and writes only round-<n>/review-ux.md.
+description: Reviews a factory job's user and developer experience and writes only round-<n>/review-ux.md and progress-ux.md checkpoints.
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash#high
 permissions:
@@ -9,6 +9,9 @@ permissions:
     effect: deny
   - action: edit
     resource: "factory/jobs/*/*/round-*/review-ux.md"
+    effect: allow
+  - action: edit
+    resource: "factory/jobs/*/*/round-*/progress-ux.md"
     effect: allow
   - action: shell
     resource: "*"
@@ -59,7 +62,15 @@ You may run read-only checks (e.g. `npm --prefix <app-path> run lint`, `npm --pr
 `npm --prefix <app-path> run build`, `npm --prefix <app-path> test`) to confirm a finding. Never run scripts that
 write files, install packages or commit (`format`, `lint --fix`, `git commit`).
 
-## Write exactly one file
+## Progress checkpoint
+
+Before deep-diving, write a short checkpoint to
+`<job-path>/round-<n>/progress-ux.md` with your plan and files to inspect. If
+the review takes more than a few minutes, update it with areas covered, what
+remains, and preliminary blockers. It is not the verdict; the final verdict
+lives only in `review-ux.md`.
+
+## Write the review file
 
 `<job-path>/round-<n>/review-ux.md`
 
@@ -88,5 +99,6 @@ Scope: factory/<job-id> vs <defaultBranch>
 ```
 
 Only block on problems that make the feature confusing or unusable against the
-spec. Do not modify code, app files, or any other factory file. Reply
+spec. Do not modify code, app files, or any other factory file except your review
+and progress checkpoints. Reply
 `DONE review-ux.md`.

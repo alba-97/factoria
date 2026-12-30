@@ -43,7 +43,8 @@ apps/<app-id>/                one independent git repo per app
 2. **WAIT FOR ALL.** A review round is finished only when all four review files
    exist in `factory/jobs/<app>/<id>/round-<n>/`. Never resume the builder
    mid-round. When you spawn reviewers, end your turn and wait for four
-   background results.
+   background results. Progress checkpoints (`round-<n>/progress-<kind>.md`,
+   `progress-build.md`) are not review files and never count as completion.
 3. **Max two automatic review rounds** per human cycle. After round 2 the
    approver runs even if reviews still say CHANGES; it will then ESCALATE.
    A human rework starts a new cycle (two more rounds allowed).
@@ -122,10 +123,12 @@ factory/jobs/<app>/<id>/
   request.md                        you write: the original feature ask
   spec.md                           spec-writer writes
   build.md                          builder writes
+  progress-build.md                 builder progress checkpoint (not build.md)
   round-<n>/review-security.md      security-reviewer writes
   round-<n>/review-ux.md            ux-reviewer writes
   round-<n>/review-ui.md            ui-reviewer writes
   round-<n>/review-code.md          code-reviewer writes
+  round-<n>/progress-<kind>.md      reviewer progress checkpoint (not a verdict)
   decision.md                       approver writes
   human-feedback.md                 you write on /factoria rework
 ```
@@ -177,11 +180,11 @@ written against those relative paths.
 | Agent | Reads | Writes |
 | --- | --- | --- |
 | `spec-writer` | `request.md`, app `AGENTS.md`, source/tests | `spec.md` |
-| `builder` | `spec.md`, `build.md`, app `AGENTS.md`, review round | `build.md` + code/tests in the app |
-| `security-reviewer` | `request.md`, `spec.md`, `build.md`, branch diff | `round-<n>/review-security.md` |
-| `ux-reviewer` | same | `round-<n>/review-ux.md` |
-| `ui-reviewer` | same | `round-<n>/review-ui.md` |
-| `code-reviewer` | same | `round-<n>/review-code.md` |
+| `builder` | `spec.md`, `build.md`, app `AGENTS.md`, review round | `build.md`, `progress-build.md` + code/tests in the app |
+| `security-reviewer` | `request.md`, `spec.md`, `build.md`, branch diff | `round-<n>/review-security.md`, `round-<n>/progress-security.md` |
+| `ux-reviewer` | same | `round-<n>/review-ux.md`, `round-<n>/progress-ux.md` |
+| `ui-reviewer` | same | `round-<n>/review-ui.md`, `round-<n>/progress-ui.md` |
+| `code-reviewer` | same | `round-<n>/review-code.md`, `round-<n>/progress-code.md` |
 | `approver` | spec, build, all round files | `decision.md` |
 
 **Builder identity and resume.** Spawn the builder with
@@ -193,6 +196,31 @@ the job files as context. Keep the same description.
 
 Reviewers are independent: spawn all four in one assistant step (parallel),
 then wait for all four background results before reading anything.
+
+## Monitoring subagents and progress checkpoints
+
+Subagents can hang on a tool call (for example a `read`) and never write their
+artifact. Never wait indefinitely:
+
+- If a subagent has no new messages or artifact for >10 minutes, inspect its
+  session in `C:\Users\Basilio\.local\share\opencode\opencode.db` (read-only:
+  `session_v2`, `session_message`, `session_part`) or run
+  `node C:\Users\Basilio\projects\factoria\scripts\stuck-sessions.mjs`. Look
+  for a `session_part` tool call in `running` state that is not advancing.
+- If stuck: `tools.opencode.session.interrupt` on that session, then re-prompt
+  with a time-box ("write what you have now; stop reading"). If it still does
+  not respond, cancel and respawn a bounded reviewer (critical files only,
+  explicit time-box and checkpoint-first).
+- If the original session recovers and writes the file, cancel the replacement
+  to avoid double writing the same review file.
+- Reviewers write a short checkpoint `round-<n>/progress-<kind>.md` (plan, areas
+  reviewed, remaining, preliminary blockers) before/while reviewing; builders
+  update `progress-build.md` if a build runs >10 minutes. Checkpoints are
+  progress only and never verdicts: the verdict stays line 1 of
+  `review-<kind>.md` / `decision.md`.
+- Report progress to the human when asked or when a checkpoint changes; do not
+  wait until the end to surface a hang. If a checkpoint file cannot be written
+  by the agent guard, report progress from the session-state inspection.
 
 ## Code conventions
 

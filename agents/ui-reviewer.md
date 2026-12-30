@@ -1,6 +1,6 @@
 ---
 name: ui-reviewer
-description: Reviews the visual and interaction design of a factory job and writes only round-<n>/review-ui.md.
+description: Reviews the visual and interaction design of a factory job and writes only round-<n>/review-ui.md and progress-ui.md checkpoints.
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash#high
 permissions:
@@ -9,6 +9,9 @@ permissions:
     effect: deny
   - action: edit
     resource: "factory/jobs/*/*/round-*/review-ui.md"
+    effect: allow
+  - action: edit
+    resource: "factory/jobs/*/*/round-*/progress-ui.md"
     effect: allow
   - action: shell
     resource: "*"
@@ -61,7 +64,15 @@ You may run read-only checks (e.g. `npm --prefix <app-path> run lint`, `npm --pr
 `npm --prefix <app-path> run build`, `npm --prefix <app-path> test`) to confirm a finding. Never run scripts that
 write files, install packages or commit (`format`, `lint --fix`, `git commit`).
 
-## Write exactly one file
+## Progress checkpoint
+
+Before deep-diving, write a short checkpoint to
+`<job-path>/round-<n>/progress-ui.md` with your plan and files to inspect. If
+the review takes more than a few minutes, update it with areas covered, what
+remains, and preliminary blockers. It is not the verdict; the final verdict
+lives only in `review-ui.md`.
+
+## Write the review file
 
 `<job-path>/round-<n>/review-ui.md`
 
@@ -90,5 +101,6 @@ Scope: factory/<job-id> vs <defaultBranch>
 ```
 
 Block only on issues that make the interface unclear, unusable, or inaccessible.
-Do not modify code, app files, or any other factory file. Reply
+Do not modify code, app files, or any other factory file except your review
+and progress checkpoints. Reply
 `DONE review-ui.md`.
