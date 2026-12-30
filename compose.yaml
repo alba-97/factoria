@@ -1,0 +1,37 @@
+name: software-factory
+
+services:
+  factory:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: software-factory:local
+    container_name: software-factory
+    init: true
+    working_dir: /workspace
+    command: ["node", "factory/serve.js"]
+    ports:
+      - "8000:8000"
+    environment:
+      TERM: xterm-256color
+      GIT_AUTHOR_NAME: ${GIT_AUTHOR_NAME:-Factory Builder}
+      GIT_AUTHOR_EMAIL: ${GIT_AUTHOR_EMAIL:-factory@localhost}
+    volumes:
+      - workspace:/workspace
+      - opencode-data:/home/node/.local/share/opencode
+      - opencode-config:/home/node/.config/opencode
+      - ./inbox:/workspace/inbox
+      - ./docker/opencode.json:/opt/opencode/opencode.json:ro
+      - ./docker/cli.json:/opt/opencode/cli.json:ro
+      - ${OPENCODE_CONFIG_DIR}/skills:/home/node/.config/opencode/skills:ro
+      - ${OPENCODE_CONFIG_DIR}/agents:/home/node/.config/opencode/agents:ro
+      - ${OPENCODE_CONFIG_DIR}/commands:/home/node/.config/opencode/commands:ro
+    restart: unless-stopped
+
+volumes:
+  workspace:
+    name: software-factory-workspace
+  opencode-data:
+    name: software-factory-opencode
+  opencode-config:
+    name: software-factory-config

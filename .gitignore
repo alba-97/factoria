@@ -1,0 +1,14 @@
+credentials.env
+.env
+*.log
+*.lnk
+github-app.pem
+*.tgz
+inbox/
+node_modules/
+playwright/state/
+**/pw-profile*/
+**/state/shots/
+**/state/extensions/
+discord-bot/state.json
+discord-bot/supervisor.pid

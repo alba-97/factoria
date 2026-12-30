@@ -1,0 +1,45 @@
+{
+  "guildId": "",
+  "ownerIds": [],
+  "autoCreate": true,
+  "projectsCategory": "Projects",
+  "registerSlashCommands": true,
+  "mentionReplies": true,
+  "projectsRoot": "C:/Users/Basilio/projects",
+  "autoInitProjects": true,
+  "projectsHint": "Factoria project. For multi-step work use /factoria; you can spawn the factoria agents.",
+  "generalCategory": "Text Channels",
+  "general": [
+    {
+      "channel": "general",
+      "directory": "C:/Users/Basilio/projects/general",
+      "agent": "dan",
+      "hint": "General server assistant. Answers general questions and requests (infra, config, questions). For product work, send it to the project channel (Clara, /factoria)."
+    },
+    {
+      "channel": "aws",
+      "directory": "C:/Users/Basilio/projects/aws",
+      "agent": "rengoku",
+      "hint": "AWS channel. Rengoku administers AWS directly (CLI/console): account and resources, instances, storage, costs and security. Ask for confirmation before deleting resources or changing DNS."
+    },
+    {
+      "channel": "namecheap",
+      "directory": "C:/Users/Basilio/projects/namecheap",
+      "agent": "namecheap",
+      "hint": "Namecheap domains and DNS channel. Record backup, change table, confirmation and verification via visible Playwright."
+    },
+    {
+      "channel": "agent-manager",
+      "directory": "C:/Users/Basilio/projects/supervisor",
+      "agent": "supervisor",
+      "hint": "Canal principal para hablar con el supervisor de agentes. Recibe feedback y mejora las instrucciones de los agentes editando sus .md."
+    },
+    {
+      "channel": "auditor",
+      "directory": "C:/Users/Basilio/projects/auditor",
+      "agent": "auditor",
+      "hint": "Auditor de ciberseguridad. Auditorías de código local o URLs públicas autorizadas (read-only) con las skills de bug bounty."
+    }
+  ],
+  "projects": []
+}
