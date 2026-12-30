@@ -1164,8 +1164,9 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
 
     const waitError = await waitPromise;
     if (waitError) {
-      await channel.send(
-        `The turn is still running or wait failed: ${waitError.message}. Use \`!status\` or \`!stop\`.`,
+      console.error(`wait failed for ${sessionId}:`, waitError?.message ?? waitError);
+      await watchSession(channel, record, since).catch((error) =>
+        console.error(`watcher ${sessionId} failed:`, error?.message ?? error),
       );
       return;
     }
