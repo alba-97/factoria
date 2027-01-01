@@ -3,6 +3,10 @@ name: report-writing
 description: Bug bounty report writing for H1/Bugcrowd/Intigriti/Immunefi — report templates, human tone guidelines, impact-first writing, CVSS 3.1 scoring, title formula, impact statement formula, severity decision guide, downgrade counters, pre-submit checklist. Use after validating a finding and before submitting. Never use "could potentially" — prove it or don't report.
 ---
 
+> Synced from [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) v6.0.1 (MIT).
+> Any `bughunter/tools/*` script mentioned below belongs to the upstream engine,
+> which is not bundled here: use the equivalent CLI tool or the manual steps.
+
 # REPORT WRITING
 
 Impact-first. Human tone. No theoretical language. Triagers are people.
@@ -21,6 +25,25 @@ GOOD: "An attacker can access any user's order history by changing the user_id
        attacker@test.com (ID 123) successfully retrieved victim@test.com (ID 456)
        orders, including their shipping address and payment method last 4 digits."
 ```
+
+## PERSISTENCE RULE
+
+Every report-writing session must leave a complete finding folder on disk. Save
+the report draft, pre-submit checklist, references, downgrade counters, and final
+submission note under `findings/<target-or-program>-<bug-class>/`. Never rely on
+terminal or tmux scrollback for content the hunter needs later.
+
+Minimum files:
+
+```text
+findings/<target-or-program>-<bug-class>/
+├── hackerone-report.md       # or bugcrowd-report.md / intigriti-report.md / immunefi-report.md
+├── submission-notes.md       # final checklist, references, caveats, next action
+└── evidence/                 # screenshots, curl output, response bodies when available
+```
+
+If `bughunter/tools/validate.py` already wrote `submission-notes.md`, append/update it
+instead of creating a duplicate.
 
 ---
 

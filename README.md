@@ -120,6 +120,10 @@ The bug-bounty agents work with the bundled skills (`bb-methodology`,
 `/intel`, `/resume`, `/remember`, `/autopilot` and `/web3-audit`. The `auditor`
 agent uses them for local code and authorized-URL audits.
 
+Adapted from [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter)
+(MIT): see [`bug-bounty/README.md`](bug-bounty/README.md) for the upstream link,
+license and sync notes.
+
 ## Playwright
 
 Browser **always visible** (`headless: false`), single profile
