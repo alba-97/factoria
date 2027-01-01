@@ -3,9 +3,9 @@ name: web3-audit
 description: Smart contract security audit — 10 DeFi bug classes (accounting desync, access control, incomplete path, off-by-one, oracle, ERC4626, reentrancy, flash loan, signature replay, proxy), pre-dive kill signals (TVL < $500K etc), Foundry PoC template, grep patterns for each class, and real Immunefi paid examples. Use for any Solidity/Rust contract audit or when deciding whether a DeFi target is worth hunting.
 ---
 
-> Synced from [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) v6.0.1 (MIT).
-> Any `bughunter/tools/*` script mentioned below belongs to the upstream engine,
-> which is not bundled here: use the equivalent CLI tool or the manual steps.
+> From [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) (MIT).
+> `bughunter/tools/*` mentions refer to its engine: use the equivalent CLI tool
+> or manual steps when the script is not available.
 
 # WEB3 SMART CONTRACT AUDIT
 

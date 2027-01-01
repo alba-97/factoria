@@ -3,9 +3,9 @@ name: bb-methodology
 description: Use at the START of any bug bounty hunting session, when switching targets, or when feeling lost about what to do next. Master orchestrator that combines the 5-phase non-linear hunting workflow with the critical thinking framework (developer psychology, anomaly detection, What-If experiments). Routes to all other skills based on current hunting phase. Also use when asking "what should I do next" or "where am I in the process."
 ---
 
-> Synced from [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) v6.0.1 (MIT).
-> Any `bughunter/tools/*` script mentioned below belongs to the upstream engine,
-> which is not bundled here: use the equivalent CLI tool or the manual steps.
+> From [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) (MIT).
+> `bughunter/tools/*` mentions refer to its engine: use the equivalent CLI tool
+> or manual steps when the script is not available.
 
 # Bug Bounty Methodology: Workflow + Mindset
 

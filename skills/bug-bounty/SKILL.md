@@ -3,9 +3,9 @@ name: bug-bounty
 description: Complete bug bounty workflow — recon, pre-hunt learning, vulnerability hunting (IDOR, SSRF, XSS, auth bypass, CSRF, race conditions, SQLi, XXE, file upload, business logic, GraphQL, HTTP smuggling, cache poisoning, OAuth, OIDC, SSTI, subdomain takeover, cloud misconfig, ATO chains, agentic AI), LLM/AI security testing (ASI01-ASI10), A-to-B bug chaining, bypass tables, language-specific grep patterns, and reporting (7-Question Gate, 4 validation gates, CVSS 3.1, PoC generation, submission checklist). Use for ANY bug bounty task — recon, hunting specific vulns, auditing source code, testing AI features, validating findings, or writing reports.
 ---
 
-> Synced from [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) v6.0.1 (MIT).
-> Any `bughunter/tools/*` script mentioned below belongs to the upstream engine,
-> which is not bundled here: use the equivalent CLI tool or the manual steps.
+> From [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) (MIT).
+> `bughunter/tools/*` mentions refer to its engine: use the equivalent CLI tool
+> or manual steps when the script is not available.
 
 # Bug Bounty Master Workflow
 

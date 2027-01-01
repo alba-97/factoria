@@ -3,9 +3,9 @@ name: security-arsenal
 description: Security payloads, bypass tables, wordlists, gf pattern names, always-rejected bug list, and conditionally-valid-with-chain table. Use when you need specific payloads for XSS/SSRF/SQLi/XXE/NoSQLi/command injection/SSTI/IDOR/path-traversal/HTTP smuggling/WebSocket/MFA bypass, bypass techniques, or to check if a finding is submittable. Also use when asked about what NOT to submit.
 ---
 
-> Synced from [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) v6.0.1 (MIT).
-> Any `bughunter/tools/*` script mentioned below belongs to the upstream engine,
-> which is not bundled here: use the equivalent CLI tool or the manual steps.
+> From [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) (MIT).
+> `bughunter/tools/*` mentions refer to its engine: use the equivalent CLI tool
+> or manual steps when the script is not available.
 
 # SECURITY ARSENAL
 

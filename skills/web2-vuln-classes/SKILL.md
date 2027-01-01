@@ -3,9 +3,9 @@ name: web2-vuln-classes
 description: Complete reference for 26 web2 bug classes with root causes, detection patterns, bypass tables, exploit techniques, and real paid examples. Covers IDOR, auth bypass, XSS (postMessage), SSRF (11 IP bypass techniques), SQLi, business logic, race conditions, OAuth/OIDC, file upload (10 bypass techniques), GraphQL, LLM/AI (ASI01-ASI10, MCP/RAG attacks), API misconfig (mass assignment, JWT, prototype pollution, CORS), ATO (9 paths), SSTI, subdomain takeover, cloud misconfig, HTTP smuggling, cache poisoning, MFA bypass (7 patterns), SAML attacks, error disclosure, CSS injection, LFI/RCE, insecure deserialization, dependency confusion, padding oracle. Use when hunting a specific vuln class or studying what makes bugs pay.
 ---
 
-> Synced from [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) v6.0.1 (MIT).
-> Any `bughunter/tools/*` script mentioned below belongs to the upstream engine,
-> which is not bundled here: use the equivalent CLI tool or the manual steps.
+> From [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter) (MIT).
+> `bughunter/tools/*` mentions refer to its engine: use the equivalent CLI tool
+> or manual steps when the script is not available.
 
 # WEB2 BUG CLASSES — 26 Classes
 
