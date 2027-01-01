@@ -1184,10 +1184,16 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
   }
 }
 
-const EFFORT_ALIASES = { low: "low", medium: "high", high: "high", max: "max" };
+const EFFORT_ALIASES = {
+  default: "default",
+  low: "low",
+  medium: "high",
+  high: "high",
+  max: "max",
+};
 
 async function handleEffortCommand(channel, text) {
-  const match = text.match(/^[/!](low|medium|high|max)(?:\s+([\s\S]*))?$/i);
+  const match = text.match(/^[/!](default|low|medium|high|max)(?:\s+([\s\S]*))?$/i);
   if (!match) return null;
   const record = state[channel.id];
   if (!record?.sessionId) {
@@ -1219,7 +1225,7 @@ function helpText(profile) {
     "**OpenCode bridge**",
     "Plain message → prompt to the channel agent.",
     "`/command args` or `!command args` → runs an OpenCode command.",
-    "`/low`, `/high`, `/max` → set session effort; you can append a message (`/max fix the bug`).",
+    "`/default`, `/low`, `/high`, `/max` → set session effort; you can append a message (`/max fix the bug`).",
     "`!new` → new session for this channel.",
     "`!stop` → interrupt the current turn.",
     "`!status` → current session.",
