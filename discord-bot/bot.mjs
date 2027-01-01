@@ -982,7 +982,7 @@ async function cancelPendingForm(record, reason) {
 // Follows a session after the turn went idle, to capture background subagent
 // results. If the parent went idle with an unanswered <background-result>,
 // it nudges it once to continue.
-const followers = new Set();
+const followers = new Map();
 
 async function sessionMessages(sessionId) {
   const snapshot = await api(`/api/session/${sessionId}/message`).catch(() => null);
@@ -992,20 +992,26 @@ async function sessionMessages(sessionId) {
 }
 
 async function followBackground(channel, record, sessionId, since) {
-  if (followers.has(sessionId)) return;
-  followers.add(sessionId);
   const epoch = record.followEpoch ?? 0;
+  if (followers.get(sessionId) === epoch) return;
+  followers.set(sessionId, epoch);
   const started = Date.now();
-  const maxMs = 30 * 60 * 1000;
-  const quietChildrenMs = 3 * 60 * 1000;
-  const quietNoChildrenMs = 20 * 1000;
-  let lastActivity = Date.now();
+  const maxMs = 3 * 60 * 60 * 1000;
+  let lastUpdated = null;
+  let lastFullCheck = 0;
   let nudgedFor = null;
   try {
     while (Date.now() - started < maxMs) {
-      await sleep(5000);
-      if ((record.followEpoch ?? 0) !== epoch) return; // another turn started
+      await sleep(10000);
+      if ((record.followEpoch ?? 0) !== epoch) return;
       if (record.sessionId !== sessionId) return;
+
+      const meta = await api(`/api/session/${sessionId}`).catch(() => null);
+      const updated = (meta?.data ?? meta)?.time?.updated ?? null;
+      const dueFull = Date.now() - lastFullCheck >= 60000;
+      if (updated === lastUpdated && !dueFull) continue;
+      lastUpdated = updated;
+      lastFullCheck = Date.now();
 
       const from =
         record.lastPostedAt != null ? Math.max(since, record.lastPostedAt + 1) : since;
@@ -1014,15 +1020,6 @@ async function followBackground(channel, record, sessionId, since) {
       const messages = await sessionMessages(sessionId);
       if (!messages.length) continue;
       const last = lastRealMessage(messages);
-
-      const children = await collectChildSessions(sessionId);
-      let running = 0;
-      for (const child of children) {
-        const childMessages = await sessionMessages(child.id);
-        const childLast = childMessages[childMessages.length - 1];
-        if (childLast && childLast.type !== "idle") running += 1;
-      }
-
       const lastAssistant = [...messages].reverse().find((m) => m.type === "assistant");
       const lastBg = [...messages]
         .reverse()
@@ -1039,25 +1036,12 @@ async function followBackground(channel, record, sessionId, since) {
             text: "Subagent result received. Continue with the task and reply with the final result.",
           },
         }).catch((error) => console.error("follow nudge failed:", error?.message ?? error));
-        lastActivity = Date.now();
-        continue;
       }
-
-      if (last && last.type !== "idle") {
-        lastActivity = Date.now();
-        continue;
-      }
-      if (running > 0) {
-        lastActivity = Date.now();
-        continue;
-      }
-      const quiet = children.length > 0 ? quietChildrenMs : quietNoChildrenMs;
-      if (Date.now() - lastActivity > quiet) return;
     }
   } catch (error) {
     console.error(`follow ${sessionId} failed:`, error?.message ?? error);
   } finally {
-    followers.delete(sessionId);
+    if (followers.get(sessionId) === epoch) followers.delete(sessionId);
   }
 }
 
@@ -1109,26 +1093,15 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
       });
     }
 
-    let done = false;
-    const waitPromise = api(`/api/experimental/session/${sessionId}/wait`, {
-      method: "POST",
-      timeout: 45 * 60 * 1000,
-    })
-      .then(() => null)
-      .catch((error) => error)
-      .finally(() => {
-        done = true;
-      });
-
+    const promptAt = Date.now();
     const posted = postedSet(channel.id);
     let postedCount = 0;
     const postNewText = () => postCompletedText(channel, record, sessionId, since);
     const turnStarted = Date.now();
     let warned = false;
 
-    while (!done) {
+    while (true) {
       await sleep(2500);
-      if (done) break;
       postedCount += await postNewText();
       const forms = await listForms(sessionId);
       if (forms.length) {
@@ -1160,17 +1133,11 @@ async function runTurn(channel, profile, { commandName, prompt, formReply }) {
           return;
         }
       }
+      if (health.idle && (health.idle.time?.created ?? 0) >= promptAt) break;
     }
 
-    const waitError = await waitPromise;
-    if (waitError) {
-      console.error(`wait failed for ${sessionId}:`, waitError?.message ?? waitError);
-      await watchSession(channel, record, since).catch((error) =>
-        console.error(`watcher ${sessionId} failed:`, error?.message ?? error),
-      );
-      return;
-    }
     postedCount += await postNewText();
+    followBackground(channel, record, sessionId, record.lastPostedAt ?? since).catch(() => {});
 
     const pendingForms = await listForms(sessionId);
     if (pendingForms.length) {
@@ -1358,7 +1325,7 @@ async function watchSession(channel, record, since) {
   const sessionId = record.sessionId;
   if (watchedSessions.has(sessionId)) return;
   watchedSessions.add(sessionId);
-  const deadline = Date.now() + 45 * 60 * 1000;
+  const deadline = Date.now() + 3 * 60 * 60 * 1000;
   const watchStarted = Date.now();
   let warned = false;
   let postedCount = 0;
