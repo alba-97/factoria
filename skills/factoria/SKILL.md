@@ -83,9 +83,9 @@ apps/<app-id>/                one independent git repo per app
     earlier partial update, always send the closing message so the human is
     never left believing a reviewer is still pending or that the approval gate
     came out of nowhere. Never send filler messages (`...`, `…`, "waiting",
-    "reviewing") with no new information: when there is nothing useful to tell
-    the human, emit no chat text, only update `board.json` and wait for the
-    next `background-result`. The next visible message must be the consolidated
+    "reviewing"), waiting/status pings, or emojis (⏳, ✅, etc.) with no new
+    information: when there is nothing useful to tell the human, emit no chat
+    text, only update `board.json` and wait for the next `background-result`. The next visible message must be the consolidated
     phase close (4 verdicts + next step, or the human gate). Never wait for the
     human to ask "how is it going" before announcing a closed phase or gate: if
     new review files or `decision.md` exist, read them and send the

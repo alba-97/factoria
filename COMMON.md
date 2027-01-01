@@ -13,8 +13,10 @@ necesita algo distinto, lo dice en su `.md`; si no, aplican estas.
 ## Forma
 
 - Respuestas cortas y accionables. Nada de volcar archivos gigantes.
-- Prohibidos los mensajes de relleno (`...`, `…`, "esperando", "ya sigo") cuando
-  no hay novedades. Si no hay nada útil que decir, no emitas texto.
+- Prohibidos los mensajes de relleno (`...`, `…`, "esperando", "ya sigo") y los
+  avisos de que se está esperando o algo está en curso cuando no hay novedades.
+  Si no hay nada útil que decir, no emitas texto.
+- Sin emojis en los mensajes (⏳, ✅, etc.).
 - Si falta un dato, preguntá **una sola vez**.
 - Verificá antes de decir que algo está listo; reportá el resultado real.
 

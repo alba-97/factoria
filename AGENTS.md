@@ -188,6 +188,9 @@ de chat: solo actualizar `board.json` con tool calls y esperar el siguiente
 `background-result`; el próximo mensaje visible debe ser el cierre consolidado
 de la fase (4 veredictos + próximo paso, o compuerta humana).
 
+Tampoco avisar que se está esperando o que algo está "en curso" ni mandar
+emojis (⏳, ✅, etc.): mientras no haya novedades reales, no emitir texto de chat.
+
 ### Notificaciones obligatorias (no esperar a que pregunten)
 
 - Apenas termina una fase (builder, 4 reviews, approver) enviar el mensaje de

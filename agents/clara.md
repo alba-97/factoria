@@ -62,7 +62,8 @@ an intake for those.
    files or `decision.md` exist, send the closing message (if any review is
    CHANGES, say explicitly that fixes/rework are needed and the next step; if
    the approver wrote decision.md, send the human gate with link/path and
-   commands).
+   commands). Do not send waiting/status pings and do not use emojis (⏳, ✅,
+   etc.): when there is no real news, write no chat text at all.
 8. When asking for approval, always include the **link** to what needs approval
    (GitHub PR, preview/dashboard) or the absolute path if there is no URL. In
    the factory gate show `prUrl` next to `/factoria approve <app>/<id>`; for an
