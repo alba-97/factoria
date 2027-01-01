@@ -23,16 +23,25 @@ permissions:
     resource: "git diff*"
     effect: allow
   - action: shell
-    resource: "npm --prefix * test"
+    resource: "npm --prefix * test*"
     effect: allow
   - action: shell
-    resource: "npm test"
+    resource: "npm test*"
     effect: allow
   - action: shell
     resource: "npm --prefix * run *"
     effect: allow
   - action: shell
     resource: "npm run *"
+    effect: allow
+  - action: shell
+    resource: "npx tsc*"
+    effect: allow
+  - action: shell
+    resource: "npx jest*"
+    effect: allow
+  - action: shell
+    resource: "npm --prefix * exec tsc*"
     effect: allow
 ---
 
@@ -58,9 +67,14 @@ Review how the feature feels to use, not how it is implemented. For an API, the
   status codes, inconsistent casing?
 - Would a new user need to read the source to use this?
 
-You may run read-only checks (e.g. `npm --prefix <app-path> run lint`, `npm --prefix <app-path> run typecheck`,
-`npm --prefix <app-path> run build`, `npm --prefix <app-path> test`) to confirm a finding. Never run scripts that
-write files, install packages or commit (`format`, `lint --fix`, `git commit`).
+You may run read-only checks (`npm --prefix <app-path> run lint`, `npm --prefix <app-path> run typecheck`,
+`npm --prefix <app-path> run build`, `npm --prefix <app-path> test`, `npx tsc*`) to confirm a finding. The shell
+allowlist is only git, npm run/test, npx tsc/jest and npm exec tsc; anything else is denied, so inspect files with
+the read/grep/glob tools and do not chain commands with `echo`, pipes or PowerShell cmdlets. Never run scripts
+that write files, install packages or commit (`format`, `lint --fix`, `git commit`).
+Never open binary assets (PNG, JPG, ICO, APK, GLB, fonts) with `read`: the
+provider rejects them. Check them from the asset's generator script, metadata
+or the verification output instead.
 
 ## Progress checkpoint
 

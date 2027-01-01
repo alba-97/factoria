@@ -23,16 +23,25 @@ permissions:
     resource: "git diff*"
     effect: allow
   - action: shell
-    resource: "npm --prefix * test"
+    resource: "npm --prefix * test*"
     effect: allow
   - action: shell
-    resource: "npm test"
+    resource: "npm test*"
     effect: allow
   - action: shell
     resource: "npm --prefix * run *"
     effect: allow
   - action: shell
     resource: "npm run *"
+    effect: allow
+  - action: shell
+    resource: "npx tsc*"
+    effect: allow
+  - action: shell
+    resource: "npx jest*"
+    effect: allow
+  - action: shell
+    resource: "npm --prefix * exec tsc*"
     effect: allow
 ---
 
@@ -68,11 +77,16 @@ Review the branch as if you will maintain it next month.
 - Anything that will fail on a different input, platform, or empty state.
 - A commit that includes unrelated files or secrets.
 
-Verify instead of trusting `build.md`: run the app's read-only scripts when the
-environment allows it (e.g. `npm --prefix <app-path> run lint`,
-`npm --prefix <app-path> run typecheck`, `npm --prefix <app-path> run build`,
-`npm --prefix <app-path> test`); record the result. Never run scripts that write
-files, install packages or commit (`format`, `lint --fix`, `git commit`).
+Verify instead of trusting `build.md`: run the app's read-only scripts
+(`npm --prefix <app-path> run lint`, `npm --prefix <app-path> run typecheck`,
+`npm --prefix <app-path> run build`, `npm --prefix <app-path> test`,
+`npm --prefix <app-path> run test -- <jest args>`, `npx tsc*`) and record the
+result. The shell allowlist is only git, npm run/test, npx tsc/jest and npm exec
+tsc; any other command is denied, so inspect files with the read/grep/glob tools
+and do not chain commands with `echo`, pipes or PowerShell cmdlets. Never run
+scripts that write files, install packages or commit (`format`, `lint --fix`,
+`git commit`). Never open binary assets (PNG, JPG, ICO, APK, GLB, fonts) with
+`read`: the provider rejects them.
 
 ## Progress checkpoint
 

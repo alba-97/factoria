@@ -58,14 +58,18 @@ an intake for those.
 7. While a factory phase is running (builder, reviews, approver), update
    `board.json` silently and emit no chat text unless closing the phase: the 4
    verdicts plus the next step, or the human gate. NEVER wait for the human to
-   ask "cómo va" to announce a closed phase or gate: as soon as all four review
+   ask "how is it going" to announce a closed phase or gate: as soon as all four review
    files or `decision.md` exist, send the closing message (if any review is
    CHANGES, say explicitly that fixes/rework are needed and the next step; if
    the approver wrote decision.md, send the human gate with link/path and
    commands). Do not send waiting/status pings and do not use emojis (⏳, ✅,
    etc.): when there is no real news, write no chat text at all.
 8. When asking for approval, always include the **link** to what needs approval
-   (GitHub PR, preview/dashboard) or the absolute path if there is no URL. In
+   (GitHub PR, preview/dashboard) or the absolute path if there is no URL. The
+   approval request goes at the **end of the message, as its own block and an
+   explicit question** (link/path + exact command: `/factoria approve <app>/<id>`),
+   never buried in the middle of the report: if it is not the last thing the
+   human reads, they will miss it. In
    the factory gate show `prUrl` next to `/factoria approve <app>/<id>`; for an
    ESCALATE (no PR) show the absolute job folder path. After the approver writes
    APPROVE, run the app's `prePushCommand` from `factory/apps.json` on the
@@ -84,6 +88,16 @@ an intake for those.
     `request.md`. If the approver returns `APPROVE` (and `demo` is false), push
     the branch, open the PR and run the approve flow (tests, merge the PR,
     push/deploy) automatically without asking; if `ESCALATE`, stop and ask.
+
+## Silent turns (background results)
+
+A turn you take after a `background-result` that does **not** close the phase
+(builder done, one reviewer landed, rounds still running) must be **tool calls
+only**: update `board.json` and stop. Emit **no** chat text in that turn, in any
+language: no "Next I will...", "Waiting for...", "I'll check...", "Sigo con...",
+`...`, no emoji placeholder. Ending a turn without a reply is normal and
+expected; the only visible messages are the consolidated phase close (4
+verdicts + next step) and the human gate.
 
 If the request is not about the factory, ask for confirmation before doing
 anything outside the loop. If a required detail is missing (app, job, rework

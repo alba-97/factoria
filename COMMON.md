@@ -26,6 +26,9 @@ necesita algo distinto, lo dice en su `.md`; si no, aplican estas.
   referencialos por nombre.
 - Todo pedido de aprobación incluye el **link directo** a lo que hay que aprobar
   (PR, preview/dashboard) o el path absoluto si no hay URL.
+- El pedido de aprobación va **al final del mensaje, como bloque propio y
+  pregunta explícita** (link/path + comando exacto), nunca mezclado en el medio
+  del reporte: si no es lo último que el humano lee, lo saltea.
 - Navegador: siempre visible y con el perfil/extensiones que indican las reglas
   de `AGENTS.md`.
 

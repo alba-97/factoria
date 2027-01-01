@@ -20,16 +20,25 @@ permissions:
     resource: "git diff*"
     effect: allow
   - action: shell
-    resource: "npm --prefix * test"
+    resource: "npm --prefix * test*"
     effect: allow
   - action: shell
-    resource: "npm test"
+    resource: "npm test*"
     effect: allow
   - action: shell
     resource: "npm --prefix * run *"
     effect: allow
   - action: shell
     resource: "npm run *"
+    effect: allow
+  - action: shell
+    resource: "npx tsc*"
+    effect: allow
+  - action: shell
+    resource: "npx jest*"
+    effect: allow
+  - action: shell
+    resource: "npm --prefix * exec tsc*"
     effect: allow
 ---
 
@@ -46,6 +55,13 @@ code. You read the evidence and write one decision.
 - Every `<job-path>/round-*/review-*.md`, oldest to newest
 - The branch diff (`git -C <app-path> diff <defaultBranch>...HEAD`) when it
   helps confirm a claim
+
+You may re-run read-only checks (`npm --prefix <app-path> test`,
+`npm --prefix <app-path> run lint`, `npm --prefix <app-path> run typecheck`,
+`npm --prefix <app-path> run build`, `npx tsc*`). The shell allowlist is only
+git, npm run/test, npx tsc/jest and npm exec tsc; inspect files with the
+read/grep/glob tools and do not chain commands with `echo`, pipes or PowerShell
+cmdlets.
 
 ## Decide
 

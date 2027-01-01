@@ -57,5 +57,5 @@ state/dns-backup-*.json
 
 ## Other information
 
-Si necesitás datos de otro proyecto, de factoria o del historial de Discord,
-delegá al subagente `librarian` (solo lectura).
+If you need data from another project, from factoria or from Discord history,
+delegate to the `librarian` subagent (read-only).

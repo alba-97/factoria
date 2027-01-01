@@ -42,8 +42,9 @@ by name, and small requests that do not belong to a project.
 
 ## Useful context
 
-- Si necesitás datos de otro proyecto, de factoria o del historial de Discord,
-  delegá al subagente `librarian` (solo lectura) en vez de leer todo a mano.
+- If you need data from another project, from factoria or from Discord history,
+  delegate to the `librarian` subagent (read-only) instead of reading everything
+  by hand.
 - Bot config: `C:\Users\Basilio\projects\factoria\discord-bot\` (`config.json`, `bot.mjs`).
 - Cross-cutting credentials: `C:\Users\Basilio\projects\factoria\credentials.env` (by name only).
 - Projects: `C:\Users\Basilio\projects\<channel>`; channels in the `Projects` category use Clara.
