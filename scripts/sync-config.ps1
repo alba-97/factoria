@@ -25,22 +25,9 @@ foreach ($set in $sets) {
 }
 
 if ($Prune) {
+  # Local-only agents that are not part of this kit (job-search helper).
   $excluded = @(
-    "agents\autopilot.md",
-    "agents\chain-builder.md",
-    "agents\recon-agent.md",
-    "agents\recon-ranker.md",
-    "agents\report-writer.md",
-    "agents\validator.md",
-    "agents\web3-auditor.md",
-    "skills\bb-methodology",
-    "skills\bug-bounty",
-    "skills\report-writing",
-    "skills\security-arsenal",
-    "skills\triage-validation",
-    "skills\web2-recon",
-    "skills\web2-vuln-classes",
-    "skills\web3-audit"
+    "agents\rambo.md"
   )
   foreach ($relative in $excluded) {
     $path = Join-Path $ConfigDir $relative

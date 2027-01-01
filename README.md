@@ -8,10 +8,13 @@ the factory state live. Apps are git repos under `apps/`.
 factoria/
   factory/                 state: apps.json, board.json, backlog.md, jobs/, dashboard
   apps/<app-id>/           app repos (independent git repos)
-  agents/                  factory agents
+  agents/                  factory + bug-bounty agents
   skills/factoria/          loop skill
+  skills/<name>/            bug-bounty skills (bb-methodology, bug-bounty, report-writing, ...)
   commands/factoria.md      /factoria command
+  commands/<name>.md        bug-bounty commands (/hunt, /recon, /triage, /report, ...)
   AGENTS.md                cross-cutting rules
+  COMMON.md                shared communication rules
   CONVENTIONS.md           code conventions
   workspace-template/      template for creating new workspaces
   playwright/              visible, persistent Chromium + control API
@@ -39,8 +42,8 @@ Copy `agents/`, `skills/` and `commands/` to `~/.config/opencode`:
 .\scripts\sync-config.ps1
 ```
 
-`-Prune` also removes the bug-bounty agents that are not part of this kit from
-the global config:
+`-Prune` also removes local-only agents that are not part of this kit (the
+job-search helper `rambo`) from the global config:
 
 ```powershell
 .\scripts\sync-config.ps1 -Prune
@@ -100,6 +103,22 @@ Then, from OpenCode in `C:\Users\Basilio\projects\factoria`:
 | `librarian` | Lia | read-only research: factoria files, project workspaces, Discord archive |
 | `supervisor` | Sofia | agent supervisor: feedback and prompt improvements (#agent-manager) |
 | `auditor` | Alex | cybersecurity auditor: local code and authorized URLs (#auditor) |
+| `recon-agent` | Rafa | subdomain / host / URL recon pipeline |
+| `recon-ranker` | Lola | ranks the attack surface into a prioritized plan |
+| `validator` | Vera | 7-Question Gate + 4-gate finding validation |
+| `chain-builder` | Ivo | builds A->B->C exploit chains |
+| `report-writer` | Emma | submission-ready bug bounty reports |
+| `web3-auditor` | Ciro | smart contract audit (10 bug classes) |
+| `autopilot` | Rex | autonomous hunt loop (checkpoint modes) |
+
+## Bug bounty
+
+The bug-bounty agents work with the bundled skills (`bb-methodology`,
+`bug-bounty`, `web2-recon`, `web2-vuln-classes`, `security-arsenal`,
+`triage-validation`, `report-writing`, `web3-audit`) and the commands `/hunt`,
+`/recon`, `/scope`, `/surface`, `/triage`, `/validate`, `/chain`, `/report`,
+`/intel`, `/resume`, `/remember`, `/autopilot` and `/web3-audit`. The `auditor`
+agent uses them for local code and authorized-URL audits.
 
 ## Playwright
 
