@@ -151,10 +151,12 @@ Flags: `--channel`, `--author`, `--from`, `--to`, `--limit`, `--last N`,
 ## Auditor (agent)
 
 Canal `#auditor` → agente `auditor` (primary). Auditorías de ciberseguridad de
-código local o URLs públicas autorizadas (read-only) usando las skills de bug
-bounty (`bb-methodology`, `bug-bounty`, `web2-recon`, `web2-vuln-classes`,
-`security-arsenal`, `triage-validation`, `report-writing`, `web3-audit`) y los
-subagentes de bug bounty. Reportes en `C:\Users\Basilio\projects\auditor\audits\`.
+código local o URLs públicas autorizadas (read-only) usando el toolkit de bug
+bounty (`bug-bounty/`, Agentic-Bug-Hunter: 25 skills, commands, agentes bb y
+engine `bughunter/tools/`). Por defecto trabaja en
+`C:\Users\Basilio\projects\factoria`; si lo llama otro proyecto, en el root de
+ese proyecto. Reportes en `audits/<target>-<yyyyMMdd>/report.md` (en otro
+proyecto: `factory/audits/<target>-<yyyyMMdd>/report.md`).
 
 ## Supervisor (agent)
 

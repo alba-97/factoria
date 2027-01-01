@@ -24,6 +24,11 @@ foreach ($set in $sets) {
   Write-Output "synced $($set.Name) -> $($set.Dest)"
 }
 
+$bbInstall = Join-Path $root "bug-bounty\install.ps1"
+if (Test-Path $bbInstall) {
+  & $bbInstall -ConfigDir $ConfigDir
+}
+
 if ($Prune) {
   # Local-only agents that are not part of this kit (job-search helper).
   $excluded = @(

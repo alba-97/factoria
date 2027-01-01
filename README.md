@@ -8,11 +8,10 @@ the factory state live. Apps are git repos under `apps/`.
 factoria/
   factory/                 state: apps.json, board.json, backlog.md, jobs/, dashboard
   apps/<app-id>/           app repos (independent git repos)
-  agents/                  factory + bug-bounty agents
+  agents/                  factory agents (+ auditor)
   skills/factoria/          loop skill
-  skills/<name>/            bug-bounty skills (bb-methodology, bug-bounty, report-writing, ...)
   commands/factoria.md      /factoria command
-  commands/<name>.md        bug-bounty commands (/hunt, /recon, /triage, /report, ...)
+  bug-bounty/              Agentic-Bug-Hunter toolkit (skills, commands, agents, engine, Windows scripts)
   AGENTS.md                cross-cutting rules
   COMMON.md                shared communication rules
   CONVENTIONS.md           code conventions
@@ -36,10 +35,17 @@ node serve.js        # http://localhost:8000/dashboard.html
 
 ## Install in OpenCode
 
-Copy `agents/`, `skills/` and `commands/` to `~/.config/opencode`:
+Copy `agents/`, `skills/` and `commands/` to `~/.config/opencode` (this also
+installs the bug-bounty toolkit via `bug-bounty\install.ps1`):
 
 ```powershell
 .\scripts\sync-config.ps1
+```
+
+Install external bug-bounty tools (Python deps, Go tools):
+
+```powershell
+.\bug-bounty\install-tools.ps1
 ```
 
 `-Prune` also removes local-only agents that are not part of this kit (the
@@ -113,16 +119,20 @@ Then, from OpenCode in `C:\Users\Basilio\projects\factoria`:
 
 ## Bug bounty
 
-The bug-bounty agents work with the bundled skills (`bb-methodology`,
-`bug-bounty`, `web2-recon`, `web2-vuln-classes`, `security-arsenal`,
-`triage-validation`, `report-writing`, `web3-audit`) and the commands `/hunt`,
-`/recon`, `/scope`, `/surface`, `/triage`, `/validate`, `/chain`, `/report`,
-`/intel`, `/resume`, `/remember`, `/autopilot` and `/web3-audit`. The `auditor`
-agent uses them for local code and authorized-URL audits.
+`bug-bounty/` is the full [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter)
+toolkit (MIT): 25 skills, 42 commands, 9 agents (`bughunter/agents/`) and the
+Python engine (`bughunter/tools/`, `memory/`, `mcp/`, `wordlists/`), plus
+Windows scripts:
 
-Adapted from [Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter)
-(MIT): see [`bug-bounty/README.md`](bug-bounty/README.md) for the upstream link,
-license and sync notes.
+- `bug-bounty\install.ps1` - installs skills, commands and agents into
+  `~/.config/opencode` (agents rewritten to OpenCode/DeepSeek frontmatter).
+- `bug-bounty\install-tools.ps1` - installs Python deps and the Go tools.
+- `bug-bounty\uninstall.ps1` - removes them from the OpenCode config.
+
+The `auditor` agent (`#auditor`) uses this toolkit and works in `factoria/`
+(or in the project root when another project invokes it). See
+[`bug-bounty/README.md`](bug-bounty/README.md) for the upstream link and
+license.
 
 ## Playwright
 

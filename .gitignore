@@ -5,6 +5,7 @@ credentials.env
 github-app.pem
 *.tgz
 inbox/
+audits/
 node_modules/
 playwright/state/
 **/pw-profile*/

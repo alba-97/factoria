@@ -1,33 +1,44 @@
 # Bug bounty toolkit
 
-Factoria's bug-bounty agents, skills and commands are adapted from
+`bug-bounty/` is a copy of
 **[Agentic-Bug-Hunter](https://github.com/awarexone/Agentic-Bug-Hunter)** by
 AwareXone (formerly published as `shuvonsec/claude-bug-bounty`), MIT licensed:
 see [`LICENSE`](./LICENSE) for the original copyright notice.
 
 - Original repo: https://github.com/awarexone/Agentic-Bug-Hunter
-- CLI / engine: `pip install agentic-bug-hunter` (`bughunter` command)
+- Upstream CLI / engine: `pip install agentic-bug-hunter` (`bughunter` command)
 
-## Where the pieces live
+## Structure
 
-| Piece | Location |
-| --- | --- |
-| Agents | `agents/` |
-| Skills | `skills/` |
-| Commands | `commands/` |
-| Auditor | `agents/auditor.md` (Factoria's own agent, uses the skills above) |
+```
+bug-bounty/
+  skills/            25 skills (bb-methodology, bug-bounty, web2-recon, web2-vuln-classes, ...)
+  commands/          42 commands (/hunt, /recon, /scope, /triage, /validate, /report, ...)
+  bughunter/
+    agents/          9 agents (recon-agent, recon-ranker, validator, chain-builder, ...)
+    tools/           engine scripts (hunt.py, recon_engine.sh, scope_checker.py, ...)
+    memory/ mcp/ wordlists/
+  rules/ docs/ web3/ hooks/ scripts/
+  install.ps1  install-tools.ps1  uninstall.ps1    (Windows)
+  install.sh   install_tools.sh   uninstall.sh     (upstream, Linux/macOS)
+```
 
-Included agents: `autopilot`, `chain-builder`, `recon-agent`, `recon-ranker`,
-`report-writer`, `validator`, `web3-auditor`.
-Included skills: `bb-methodology`, `bug-bounty`, `report-writing`,
-`security-arsenal` (plus `METHODOLOGY_CHEATSHEET.md` and `REFERENCES.md`),
-`triage-validation`, `web2-recon`, `web2-vuln-classes`, `web3-audit`.
-Included commands: `autopilot`, `chain`, `hunt`, `intel`, `recon`, `remember`,
-`report`, `scope`, `surface`, `triage`, `validate`, `web3-audit`.
+## Windows scripts
 
-Sections that mention `bughunter/tools/*` scripts refer to the upstream engine:
-use the equivalent CLI tool (subfinder, httpx, nuclei, katana, ffuf, ...) or the
-manual steps when the script is not available.
+```powershell
+.\install.ps1           # skills + commands + agents -> ~/.config/opencode
+.\install-tools.ps1     # Python deps + Go tools (subfinder, httpx, nuclei, ...)
+.\uninstall.ps1         # remove them from ~/.config/opencode
+```
+
+- `install.ps1` rewrites the agent frontmatter (upstream uses Claude Code
+  `tools`/`model`) to OpenCode: `mode: subagent`,
+  `model: opencode-go/deepseek-v4.1-flash#high` (`-Model` to override).
+- Run the engine from this folder (`python bughunter\tools\...`): its state
+  (`recon/`, `findings/`, `hunt-memory/`, `.private/`) lives here and is
+  git-ignored by `.gitignore`.
+- Without Python, the skills/commands still guide the manual steps with the
+  external CLIs (subfinder, httpx, nuclei, katana, ffuf, ...).
 
 ## Rules of the road
 
