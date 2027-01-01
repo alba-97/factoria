@@ -19,9 +19,14 @@ Write-Output "============================================="
 Write-Output ""
 
 # --- Python + helper dependencies ---
-$py = if (Test-Cmd "python") { "python" } elseif (Test-Cmd "py") { "py" } else { $null }
+$py = $null
+foreach ($cand in @("python", "py")) {
+  if (-not (Test-Cmd $cand)) { continue }
+  $ver = & $cand --version 2>$null
+  if ($LASTEXITCODE -eq 0) { $py = $cand; break }
+}
 if ($py) {
-  Write-Output "[*] Python: $(& $py --version 2>&1)"
+  Write-Output "[*] Python: $ver"
   & $py -m pip install -r (Join-Path $root "requirements.txt")
 } else {
   Write-Output "[!] Python 3.10+ not found. Install it (winget install -e --id Python.Python.3.12) and re-run."
@@ -81,7 +86,7 @@ foreach ($tool in $all) {
     Write-Output ("[+] {0}: {1}" -f $tool, (Get-Command $tool).Source)
     $installed++
   } else {
-    Write-Output "[-] $tool: NOT FOUND"
+    Write-Output "[-] ${tool}: NOT FOUND"
   }
 }
 Write-Output ""
